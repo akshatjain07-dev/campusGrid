@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "CampusGrid mION Auto-Sync",
+  "version": "1.0.0",
+  "description": "Detects TCS iON mION attendance cards and syncs course attendance to CampusGrid via Supabase RPC.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.supabase.co/*",
+    "https://*.tcsion.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CampusGrid mION Auto-Sync"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.tcsion.com/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

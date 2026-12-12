@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusGrid mION Auto-Sync</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        width: 340px;
+        background: #09090b;
+        color: #f4f4f5;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        background: #111114;
+        border-bottom: 1px solid #22262e;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: -0.01em;
+      }
+      .brand-mark {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid #22262e;
+        background: #09090b;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px;
+        padding: 3px;
+      }
+      .brand-mark span {
+        border-radius: 1px;
+        background: #10b981;
+      }
+      .brand-mark span.dim {
+        opacity: 0.4;
+      }
+      .badge {
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        border: 1px solid #22262e;
+        background: #09090b;
+        color: #a1a1aa;
+      }
+      .container {
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card {
+        background: #111114;
+        border: 1px solid #22262e;
+        border-radius: 6px;
+        padding: 10px;
+      }
+      .section-title {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #a1a1aa;
+        margin: 0 0 8px 0;
+      }
+      .field {
+        margin-bottom: 8px;
+      }
+      .field:last-child {
+        margin-bottom: 0;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        color: #a1a1aa;
+        margin-bottom: 3px;
+      }
+      input[type="url"],
+      input[type="password"],
+      input[type="text"] {
+        width: 100%;
+        background: #09090b;
+        color: #f4f4f5;
+        border: 1px solid #22262e;
+        border-radius: 5px;
+        padding: 6px 8px;
+        font-size: 11px;
+        outline: none;
+      }
+      input[type="url"]:focus,
+      input[type="password"]:focus,
+      input[type="text"]:focus {
+        border-color: #10b981;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 4px;
+        margin-top: 8px;
+        border-top: 1px solid #22262e;
+      }
+      .toggle-label {
+        margin: 0;
+        font-size: 11px;
+        color: #f4f4f5;
+        cursor: pointer;
+      }
+      input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        accent-color: #10b981;
+        cursor: pointer;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+      }
+      button {
+        cursor: pointer;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 7px 10px;
+        border: 1px solid #22262e;
+        background: #09090b;
+        color: #f4f4f5;
+        transition: background-color 150ms ease, border-color 150ms ease;
+      }
+      button:hover:not(:disabled) {
+        background: #18181b;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .btn-primary {
+        flex: 1;
+        background: #10b981;
+        border-color: #10b981;
+        color: #09090b;
+        font-weight: 600;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: #34d399;
+      }
+      .stat-box {
+        background: #09090b;
+        border: 1px solid #22262e;
+        border-radius: 5px;
+        padding: 7px 9px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: #a1a1aa;
+      }
+      .stat-val {
+        font-size: 14px;
+        font-weight: 600;
+        color: #10b981;
+      }
+      .status {
+        font-size: 11px;
+        color: #a1a1aa;
+        padding: 7px 9px;
+        border-radius: 5px;
+        border: 1px solid #22262e;
+        background: #09090b;
+        word-break: break-word;
+      }
+      .status.ok {
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #34d399;
+      }
+      .status.err {
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #f87171;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span>
+          <span class="dim"></span>
+          <span class="dim"></span>
+          <span></span>
+        </div>
+        <span>CampusGrid mION</span>
+      </div>
+      <span class="badge mono">MV3</span>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <p class="section-title">mION Attendance Cards</p>
+        <div class="stat-box">
+          <span class="stat-label">Detected Courses</span>
+          <span id="att-count" class="stat-val mono">—</span>
+        </div>
+        <div class="row">
+          <button id="scan-btn" type="button">Scan Page</button>
+          <button id="sync-btn" type="button" class="btn-primary">Sync Now</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <p class="section-title">Supabase Credentials</p>
+        <div class="field">
+          <label for="supabase-url">Supabase URL</label>
+          <input
+            id="supabase-url"
+            class="mono"
+            type="url"
+            placeholder="https://xyzproject.supabase.co"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="supabase-key">Supabase Anon Key</label>
+          <input
+            id="supabase-key"
+            class="mono"
+            type="password"
+            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="sync-token">Personal Sync Token</label>
+          <input
+            id="sync-token"
+            class="mono"
+            type="password"
+            placeholder="Paste token from CampusGrid Settings"
+            autocomplete="off"
+          />
+        </div>
+        <div class="toggle-row">
+          <label for="auto-sync" class="toggle-label">Auto-Sync on Page Load</label>
+          <input id="auto-sync" type="checkbox" />
+        </div>
+        <div class="row" style="margin-top: 8px">
+          <button id="save-btn" type="button" style="width: 100%">Save Settings</button>
+        </div>
+      </section>
+
+      <div id="status-box" class="status mono">Open your TCS iON mION attendance tab.</div>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
