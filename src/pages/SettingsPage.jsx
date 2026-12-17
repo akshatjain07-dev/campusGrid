@@ -137,15 +137,15 @@ export function SettingsPage({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-2">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-balance text-base font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
+          <h1 className="text-balance text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             Settings &amp; Sync
           </h1>
-          <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-            Appearance, modular sidebar toggles, TCS iON sync, alert thresholds, and scheme data.
+          <p className="mt-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+            Appearance, modular sidebar toggles, TCS iON sync, alert thresholds, and scheme data
           </p>
         </div>
 
@@ -153,7 +153,7 @@ export function SettingsPage({
           <button
             type="button"
             onClick={() => window.print()}
-            className="obsidian-card ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 sm:min-h-0 sm:w-auto dark:hover:bg-[#16161B]"
+            className="obsidian-card ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium hover:bg-zinc-50 sm:min-h-0 sm:w-auto dark:hover:bg-[#18181B]"
           >
             <Printer className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Print PDF</span>
@@ -161,7 +161,7 @@ export function SettingsPage({
           <button
             type="button"
             onClick={handleExportJson}
-            className="obsidian-card ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 sm:min-h-0 sm:w-auto dark:hover:bg-[#16161B]"
+            className="obsidian-card ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium hover:bg-zinc-50 sm:min-h-0 sm:w-auto dark:hover:bg-[#18181B]"
           >
             <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Export JSON</span>
@@ -169,7 +169,7 @@ export function SettingsPage({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="obsidian-card ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium hover:bg-zinc-50 sm:min-h-0 sm:w-auto dark:hover:bg-[#16161B]"
+            className="obsidian-card ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium hover:bg-zinc-50 sm:min-h-0 sm:w-auto dark:hover:bg-[#18181B]"
           >
             <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Import JSON</span>
@@ -185,20 +185,21 @@ export function SettingsPage({
       </div>
 
       {statusMsg ? (
-        <div className="obsidian-card border-[#10B981]/40 px-3.5 py-2 text-xs text-emerald-700 dark:text-[#10B981]">
-          {statusMsg}
+        <div className="obsidian-card flex items-center gap-2 px-4 py-2.5 text-xs text-[#18181B] dark:text-[#F4F4F5]">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          <span>{statusMsg}</span>
         </div>
       ) : null}
 
       {/* 4 Flat Cards in a 2x2 Grid */}
-      <div className="no-print grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="no-print grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Card 1: Appearance & Modules */}
-        <section className="obsidian-card space-y-4 p-4">
+        <section className="obsidian-card space-y-4 p-5 sm:p-6">
           <div>
-            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+            <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
               Appearance &amp; Modules
             </h2>
-            <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+            <div className="mt-3 grid grid-cols-3 gap-2">
               {[
                 { id: 'dark', label: 'Dark' },
                 { id: 'light', label: 'Light' },
@@ -208,10 +209,10 @@ export function SettingsPage({
                   key={opt.id}
                   type="button"
                   onClick={() => onSetThemePreference(opt.id)}
-                  className={`ui-transition rounded-md border px-2.5 py-1.5 text-xs font-medium ${
+                  className={`ui-transition rounded-xl border px-3 py-2 text-xs font-medium ${
                     themePreference === opt.id
-                      ? 'border-[#10B981] bg-[#10B981]/10 text-emerald-700 dark:text-[#10B981]'
-                      : 'border-[#E5E7EB] text-[#71717A] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#A1A1AA]'
+                      ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'border-[#E5E7EB] text-[#71717A] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA]'
                   }`}
                 >
                   {opt.label}
@@ -220,8 +221,8 @@ export function SettingsPage({
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-[#E5E7EB] pt-3 dark:border-[#22262E]">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+          <div className="space-y-2.5 border-t border-[#E5E7EB] pt-4 dark:border-white/[0.06]">
+            <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
               Sidebar &amp; Dashboard Modules
             </p>
             {[
@@ -239,10 +240,10 @@ export function SettingsPage({
                     role="switch"
                     aria-checked={enabled}
                     onClick={() => onToggleModuleVisibility?.(mod.key, !enabled)}
-                    className={`ui-transition rounded border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                    className={`ui-transition rounded-full border px-3 py-0.5 text-[11px] font-medium ${
                       enabled
-                        ? 'border-[#10B981] bg-[#10B981]/15 text-emerald-700 dark:text-[#10B981]'
-                        : 'border-[#E5E7EB] text-[#71717A] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#A1A1AA]'
+                        ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                        : 'border-[#E5E7EB] text-[#71717A] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA]'
                     }`}
                   >
                     {enabled ? 'Shown' : 'Hidden'}
@@ -254,19 +255,20 @@ export function SettingsPage({
         </section>
 
         {/* Card 2: TCS iON Auto-Sync */}
-        <section className="obsidian-card flex flex-col justify-between space-y-4 p-4">
-          <div className="space-y-3">
+        <section className="obsidian-card flex flex-col justify-between space-y-4 p-5 sm:p-6">
+          <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+              <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                 TCS iON Auto-Sync
               </h2>
-              <span className="rounded bg-[#10B981]/10 px-1.5 py-0.5 font-mono text-[10px] text-emerald-700 dark:text-[#10B981]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-[#71717A] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 {isDemoMode ? 'Local Mode' : 'Supabase RPC Active'}
               </span>
             </div>
 
             <div>
-              <label className="mb-1 block text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+              <label className="mb-1.5 block text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 Personal Sync Token
               </label>
               <div className="flex items-center gap-1.5">
@@ -275,22 +277,22 @@ export function SettingsPage({
                   readOnly
                   value={syncToken || 'Initializing...'}
                   aria-label="Sync Token"
-                  className="w-full rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-1.5 font-mono text-xs text-[#18181B] outline-none dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-2 text-xs text-[#18181B] outline-none dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowToken((v) => !v)}
                   aria-label={showToken ? 'Hide token' : 'Show token'}
-                  className="obsidian-elevated p-1.5 text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                  className="obsidian-elevated p-2 text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 >
                   {showToken ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyToken}
-                  className="obsidian-elevated inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium"
+                  className="obsidian-elevated inline-flex items-center gap-1 px-3 py-2 text-xs font-medium"
                 >
-                  {copiedToken ? <Check className="h-3.5 w-3.5 text-[#10B981]" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedToken ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copiedToken ? 'Copied' : 'Copy'}</span>
                 </button>
                 <button
@@ -298,7 +300,7 @@ export function SettingsPage({
                   disabled={regenerating}
                   onClick={handleRegenerateToken}
                   aria-label="Regenerate sync token"
-                  className="obsidian-elevated p-1.5 text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                  className="obsidian-elevated p-2 text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${regenerating ? 'animate-spin' : ''}`} />
                 </button>
@@ -306,18 +308,18 @@ export function SettingsPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 border-t border-[#E5E7EB] pt-3 sm:flex sm:flex-wrap sm:items-center dark:border-[#22262E]">
+          <div className="grid grid-cols-1 gap-2 border-t border-[#E5E7EB] pt-4 sm:flex sm:flex-wrap sm:items-center dark:border-white/[0.06]">
             <button
               type="button"
               onClick={() => onNavigate?.('attendance')}
-              className="obsidian-elevated min-h-[40px] w-full px-3 py-1.5 text-center text-xs font-medium hover:border-[#10B981] sm:min-h-0 sm:w-auto"
+              className="obsidian-elevated min-h-[40px] w-full rounded-full px-3.5 py-1.5 text-center text-xs font-medium hover:border-zinc-500 sm:min-h-0 sm:w-auto"
             >
               Bookmarklet Setup
             </button>
             <button
               type="button"
               onClick={() => onNavigate?.('attendance')}
-              className="obsidian-elevated min-h-[40px] w-full px-3 py-1.5 text-center text-xs font-medium hover:border-[#10B981] sm:min-h-0 sm:w-auto"
+              className="obsidian-elevated min-h-[40px] w-full rounded-full px-3.5 py-1.5 text-center text-xs font-medium hover:border-zinc-500 sm:min-h-0 sm:w-auto"
             >
               Extension Setup (/chrome-extension)
             </button>
@@ -325,8 +327,8 @@ export function SettingsPage({
         </section>
 
         {/* Card 3: Alerts & Rules */}
-        <section className="obsidian-card space-y-3 p-4">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+        <section className="obsidian-card space-y-3.5 p-5 sm:p-6">
+          <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
             Alerts &amp; Rules
           </h2>
 
@@ -344,7 +346,7 @@ export function SettingsPage({
                 <button
                   type="button"
                   onClick={onTestDesktopAlert}
-                  className="font-mono text-[11px] text-[#10B981] hover:underline"
+                  className="text-xs font-medium text-[#18181B] hover:underline dark:text-[#F4F4F5]"
                 >
                   Test
                 </button>
@@ -354,10 +356,10 @@ export function SettingsPage({
                 role="switch"
                 aria-checked={desktopAlertsEnabled}
                 onClick={onToggleDesktopAlerts}
-                className={`ui-transition inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium ${
+                className={`ui-transition inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
                   desktopAlertsEnabled
-                    ? 'border-[#10B981] bg-[#10B981] font-semibold text-[#070709]'
-                    : 'border-[#E5E7EB] text-[#71717A] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#A1A1AA]'
+                    ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'border-[#E5E7EB] text-[#71717A] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA]'
                 }`}
               >
                 <Bell className="h-3 w-3" strokeWidth={1.5} />
@@ -366,25 +368,25 @@ export function SettingsPage({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-2.5 text-xs dark:border-[#22262E]">
+          <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs dark:border-white/[0.06]">
             <span className="text-[#18181B] dark:text-[#F4F4F5]">Target Attendance Threshold</span>
-            <div className="inline-flex items-center gap-1 font-mono">
+            <div className="inline-flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onBulkUpdateTarget?.(Math.max(50, targetThreshold - 5))}
                 aria-label="Decrease target threshold"
-                className="obsidian-elevated p-1 text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                className="obsidian-elevated p-1.5 text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
               >
                 <Minus className="h-3 w-3" />
               </button>
-              <span className="tabular-nums w-12 text-center font-semibold text-[#10B981]">
+              <span className="tabular-nums w-12 text-center font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                 {targetThreshold}%
               </span>
               <button
                 type="button"
                 onClick={() => onBulkUpdateTarget?.(Math.min(95, targetThreshold + 5))}
                 aria-label="Increase target threshold"
-                className="obsidian-elevated p-1 text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                className="obsidian-elevated p-1.5 text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
               >
                 <Plus className="h-3 w-3" />
               </button>
@@ -398,10 +400,10 @@ export function SettingsPage({
               role="switch"
               aria-checked={detentionWarningsEnabled}
               onClick={() => onToggleAlertRule?.('detention', !detentionWarningsEnabled)}
-              className={`rounded border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+              className={`rounded-full border px-3 py-0.5 text-[11px] font-medium ${
                 detentionWarningsEnabled
-                  ? 'border-[#10B981] bg-[#10B981]/15 text-emerald-700 dark:text-[#10B981]'
-                  : 'border-[#E5E7EB] text-[#71717A] dark:border-[#22262E] dark:bg-[#16161B]'
+                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                  : 'border-[#E5E7EB] text-[#71717A] dark:border-white/[0.06] dark:bg-[#18181B]'
               }`}
             >
               {detentionWarningsEnabled ? 'On' : 'Off'}
@@ -415,10 +417,10 @@ export function SettingsPage({
               role="switch"
               aria-checked={mteRemindersEnabled}
               onClick={() => onToggleAlertRule?.('mte', !mteRemindersEnabled)}
-              className={`rounded border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+              className={`rounded-full border px-3 py-0.5 text-[11px] font-medium ${
                 mteRemindersEnabled
-                  ? 'border-[#10B981] bg-[#10B981]/15 text-emerald-700 dark:text-[#10B981]'
-                  : 'border-[#E5E7EB] text-[#71717A] dark:border-[#22262E] dark:bg-[#16161B]'
+                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                  : 'border-[#E5E7EB] text-[#71717A] dark:border-white/[0.06] dark:bg-[#18181B]'
               }`}
             >
               {mteRemindersEnabled ? 'On' : 'Off'}
@@ -427,19 +429,19 @@ export function SettingsPage({
         </section>
 
         {/* Card 4: Scheme & Data */}
-        <section className="obsidian-card flex flex-col justify-between space-y-4 p-4">
-          <div className="space-y-3">
+        <section className="obsidian-card flex flex-col justify-between space-y-4 p-5 sm:p-6">
+          <div className="space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+              <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                 Scheme &amp; Data
               </h2>
-              <span className="font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+              <span className="tabular-nums text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 {subjects.length} courses · {storageSummary}
               </span>
             </div>
 
             <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-              Active Scheme: <strong className="text-[#18181B] dark:text-[#F4F4F5]">{activeCycleLabel}</strong>
+              Active Scheme: <strong className="font-medium text-[#18181B] dark:text-[#F4F4F5]">{activeCycleLabel}</strong>
             </p>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -447,7 +449,7 @@ export function SettingsPage({
                 aria-label="PIET Scheme Preset"
                 value={presetKey}
                 onChange={(e) => setPresetKey(e.target.value)}
-                className="min-w-[180px] flex-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#18181B] outline-none dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]"
+                className="min-w-[180px] flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#18181B] outline-none dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5]"
               >
                 {Object.entries(SEMESTER_PRESETS).map(([k, p]) => (
                   <option key={k} value={k}>
@@ -459,15 +461,15 @@ export function SettingsPage({
                 type="button"
                 disabled={loadingPreset}
                 onClick={handleLoadScheme}
-                className="min-h-[40px] w-full rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709] hover:bg-emerald-400 disabled:opacity-50 sm:min-h-0 sm:w-auto"
+                className="min-h-[40px] w-full rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
               >
                 {loadingPreset ? 'Loading...' : 'Load PIET Scheme'}
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-3 dark:border-[#22262E]">
-            <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+          <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-4 dark:border-white/[0.06]">
+            <span className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
               {isDemoMode ? 'Reset demo local store to seed state' : 'Workspace storage'}
             </span>
             {isDemoMode ? (
@@ -480,14 +482,14 @@ export function SettingsPage({
                       setConfirmReset(false);
                       setStatusMsg('Demo dataset reset.');
                     }}
-                    className="rounded bg-red-600 px-2.5 py-1 text-xs font-medium text-white"
+                    className="rounded-full bg-rose-500 px-3 py-1 text-xs font-medium text-white"
                   >
                     Confirm Reset
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="rounded border border-[#E5E7EB] px-2 py-1 text-xs dark:border-[#22262E]"
+                    className="rounded-full border border-[#E5E7EB] px-2.5 py-1 text-xs dark:border-white/[0.08]"
                   >
                     Cancel
                   </button>
@@ -496,7 +498,7 @@ export function SettingsPage({
                 <button
                   type="button"
                   onClick={() => setConfirmReset(true)}
-                  className="ui-transition inline-flex items-center gap-1 rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-500 hover:bg-red-500 hover:text-white"
+                  className="ui-transition inline-flex items-center gap-1.5 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-600 hover:bg-rose-500 hover:text-white dark:text-rose-400"
                 >
                   <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
                   <span>Reset Data</span>

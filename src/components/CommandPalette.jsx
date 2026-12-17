@@ -183,11 +183,11 @@ export function CommandPalette({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-md:sheet-slide-up max-md:max-h-[85dvh] max-md:rounded-b-none max-md:rounded-t-2xl max-md:pb-[env(safe-area-inset-bottom)] w-full max-w-xl overflow-hidden rounded-lg border border-[#E5E7EB] bg-white dark:border-[#22262E] dark:border-t-white/[0.08] dark:bg-[#101013]">
+      <div className="max-md:sheet-slide-up max-md:max-h-[85dvh] max-md:rounded-b-none max-md:rounded-t-2xl max-md:pb-[env(safe-area-inset-bottom)] w-full max-w-xl overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white dark:border-white/[0.06] dark:bg-[#121215]">
         <div className="flex justify-center pt-2 md:hidden">
           <span className="h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700" />
         </div>
-        <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] px-3.5 py-2.5 dark:border-[#22262E]">
+        <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] px-4 py-3 dark:border-white/[0.06]">
           <Search className="h-4 w-4 shrink-0 text-[#71717A]" strokeWidth={1.5} />
           <input
             ref={inputRef}
@@ -197,7 +197,7 @@ export function CommandPalette({
             placeholder="Jump to page, course, syllabus unit, or action..."
             className="w-full bg-transparent text-base text-[#18181B] outline-none placeholder:text-[#71717A] md:text-xs dark:text-[#F4F4F5] dark:placeholder:text-[#71717A]"
           />
-          <kbd className="rounded border border-[#E5E7EB] px-1.5 py-0.5 font-mono text-[10px] text-[#71717A] dark:border-[#22262E]">
+          <kbd className="rounded-md border border-[#E5E7EB] px-1.5 py-0.5 text-[10px] font-medium text-[#71717A] dark:border-white/[0.08]">
             Esc
           </kbd>
         </div>
@@ -220,22 +220,22 @@ export function CommandPalette({
                     item.run();
                     onClose();
                   }}
-                  className={`ui-transition flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-xs ${
+                  className={`ui-transition flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs ${
                     selected
-                      ? 'bg-emerald-500/10 text-emerald-700 dark:bg-[#10B981]/15 dark:text-[#F4F4F5]'
-                      : 'text-[#18181B] hover:bg-zinc-100 dark:text-[#F4F4F5] dark:hover:bg-[#16161B]'
+                      ? 'bg-zinc-100 text-zinc-950 dark:bg-white/[0.08] dark:text-[#F4F4F5]'
+                      : 'text-[#18181B] hover:bg-zinc-50 dark:text-[#F4F4F5] dark:hover:bg-[#18181B]'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Icon
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        selected ? 'text-[#10B981]' : 'text-[#71717A] dark:text-[#A1A1AA]'
+                        selected ? 'text-[#18181B] dark:text-zinc-100' : 'text-[#71717A] dark:text-[#A1A1AA]'
                       }`}
                       strokeWidth={1.5}
                     />
                     <div className="min-w-0">
                       <p className="truncate font-medium">{item.title}</p>
-                      <p className="truncate font-mono text-[10px] text-[#71717A] dark:text-[#A1A1AA]">
+                      <p className="truncate text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                         {item.group} · {item.subtitle}
                       </p>
                     </div>
@@ -245,6 +245,16 @@ export function CommandPalette({
               );
             })
           )}
+        </div>
+
+        {/* Keyboard Shortcuts Reference Footer */}
+        <div className="hidden items-center justify-between border-t border-[#E5E7EB] px-4 py-2 text-[11px] text-[#71717A] md:flex dark:border-white/[0.06]">
+          <span>Shortcuts</span>
+          <div className="flex items-center gap-3">
+            <span>Ctrl+K Palette</span>
+            <span>Shift+F Focus Studio</span>
+            <span>N New Deadline</span>
+          </div>
         </div>
       </div>
     </div>

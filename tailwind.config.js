@@ -12,27 +12,27 @@ export default {
           light: '#FAFAFA',
         },
         surface: {
-          DEFAULT: '#111114',
+          DEFAULT: '#121215',
           legacy: '#111827',
           elevated: '#18181B',
           light: '#FFFFFF',
         },
         hairline: {
-          DEFAULT: '#22262E',
+          DEFAULT: 'rgba(255, 255, 255, 0.06)',
           legacy: '#1F2937',
           light: '#E5E7EB',
         },
         accent: {
-          DEFAULT: '#10B981', // Restrained muted emerald primary accent
+          DEFAULT: '#F4F4F5',
           cyan: '#06B6D4',
           emerald: '#10B981',
           amber: '#F59E0B',
-          red: '#EF4444',
+          red: '#FB7185',
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans: ['"Plus Jakarta Sans"', '"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"Plus Jakarta Sans"', '"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
     },
   },

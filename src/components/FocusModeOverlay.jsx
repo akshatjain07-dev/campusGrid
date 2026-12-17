@@ -203,25 +203,25 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
     phase === 'short_break'
       ? '#F59E0B'
       : phase === 'long_break'
-        ? '#64748B'
-        : '#10B981';
+        ? '#94A3B8'
+        : '#E4E4E7';
 
   const radialBackground = oledMode
     ? 'none'
     : phase === 'short_break'
-      ? 'radial-gradient(circle at 50% 48%, rgba(245, 158, 11, 0.08), transparent 52%)'
+      ? 'radial-gradient(circle at 50% 48%, rgba(245, 158, 11, 0.06), transparent 52%)'
       : phase === 'long_break'
-        ? 'radial-gradient(circle at 50% 48%, rgba(100, 116, 139, 0.09), transparent 52%)'
-        : 'radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.09), transparent 52%)';
+        ? 'radial-gradient(circle at 50% 48%, rgba(148, 163, 184, 0.06), transparent 52%)'
+        : 'radial-gradient(circle at 50% 48%, rgba(244, 244, 245, 0.045), transparent 52%)';
 
   const phaseLabel =
     mode === 'stopwatch'
-      ? 'STOPWATCH'
+      ? 'Stopwatch'
       : phase === 'short_break'
-        ? 'SHORT BREAK'
+        ? 'Short Break'
         : phase === 'long_break'
-          ? 'LONG BREAK'
-          : 'FOCUS STUDIO';
+          ? 'Long Break'
+          : 'Focus Studio';
 
   const courseDisplay = activeSubject
     ? `${activeSubject.code}${unitTitle ? ` · ${unitTitle}` : ` — ${activeSubject.name}`}`
@@ -236,7 +236,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
       onClick={() => setDockVisible(true)}
       onTouchStart={() => setDockVisible(true)}
       className={`fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-between overflow-y-auto px-4 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-[#F4F4F5] select-none sm:px-6 sm:py-7 ${
-        oledMode ? 'bg-black' : 'bg-[#060608]'
+        oledMode ? 'bg-black' : 'bg-[#09090B]'
       }`}
     >
       {/* Top Bar */}
@@ -250,7 +250,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
             className="h-2 w-2 rounded-full"
             style={{ backgroundColor: running ? ringStroke : '#52525B' }}
           />
-          <span className="font-mono text-[11px] uppercase tracking-widest text-[#A1A1AA]">
+          <span className="text-xs font-medium text-[#A1A1AA]">
             {phaseLabel}
           </span>
         </div>
@@ -258,7 +258,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
         <button
           type="button"
           onClick={handleMinimize}
-          className="ui-transition inline-flex items-center gap-1.5 rounded-md border border-[#22262E] bg-[#101013] px-2.5 py-1 font-mono text-[11px] text-[#A1A1AA] hover:border-zinc-600 hover:text-[#F4F4F5]"
+          className="ui-transition inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#121215] px-3 py-1.5 text-xs font-medium text-[#A1A1AA] hover:border-white/[0.15] hover:text-[#F4F4F5]"
         >
           <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
           <span>Minimize (Esc)</span>
@@ -267,8 +267,8 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
 
       {/* Centerpiece */}
       {sessionCompleted ? (
-        <div className="w-full max-w-md rounded-lg border border-[#22262E] border-t-white/[0.08] bg-[#101013] p-6 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-[#10B981]">
+        <div className="w-full max-w-md rounded-2xl border border-white/[0.06] bg-[#121215] p-6 text-center">
+          <p className="text-xs font-medium text-emerald-400">
             Session Complete
           </p>
           <h2 className="mt-1.5 text-lg font-semibold text-[#F4F4F5]">
@@ -281,7 +281,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
           </p>
 
           {activeSubject && unitId && onMarkSyllabusUnitComplete ? (
-            <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-md border border-[#22262E] bg-[#16161B] px-3 py-2.5 text-left text-xs text-[#F4F4F5]">
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.06] bg-[#18181B] px-3.5 py-2.5 text-left text-xs text-[#F4F4F5]">
               <input
                 type="checkbox"
                 checked={unitMarkedComplete}
@@ -290,10 +290,10 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
                   setUnitMarkedComplete(checked);
                   onMarkSyllabusUnitComplete(activeSubject.code, unitId, checked);
                 }}
-                className="h-4 w-4 accent-[#10B981]"
+                className="h-4 w-4 accent-zinc-100"
               />
               <span className="min-w-0 truncate">
-                Mark <strong className="text-[#10B981]">{unitTitle}</strong> complete in Syllabus
+                Mark <strong className="font-semibold text-[#F4F4F5]">{unitTitle}</strong> complete in Syllabus
               </span>
             </label>
           ) : null}
@@ -304,7 +304,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
                 <button
                   type="button"
                   onClick={() => startBreak(shortBreakMinutes)}
-                  className="ui-transition inline-flex items-center gap-1.5 rounded-md bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#060608] hover:bg-emerald-400"
+                  className="ui-transition inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-white"
                 >
                   <Coffee className="h-3.5 w-3.5" strokeWidth={1.75} />
                   <span>Start {shortBreakMinutes}m Break</span>
@@ -312,7 +312,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
                 <button
                   type="button"
                   onClick={() => startBreak('long')}
-                  className="ui-transition rounded-md border border-[#22262E] bg-[#16161B] px-3 py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  className="ui-transition rounded-full border border-white/[0.08] bg-[#18181B] px-3.5 py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
                 >
                   Long Break ({longBreakMinutes}m)
                 </button>
@@ -321,7 +321,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
               <button
                 type="button"
                 onClick={() => startNewFocus(customFocusMinutes)}
-                className="ui-transition inline-flex items-center gap-1.5 rounded-md bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#060608] hover:bg-emerald-400"
+                className="ui-transition inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-white"
               >
                 <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>Start {customFocusMinutes}m Focus</span>
@@ -330,7 +330,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
             <button
               type="button"
               onClick={handleMinimize}
-              className="ui-transition rounded-md border border-[#22262E] bg-[#16161B] px-3.5 py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
+              className="ui-transition rounded-full border border-white/[0.08] bg-[#18181B] px-3.5 py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5]"
             >
               Return to Dashboard
             </button>
@@ -339,10 +339,10 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
       ) : (
         <div className="flex flex-col items-center justify-center">
           {/* Course & Syllabus Unit Pill */}
-          <div className="mb-5 max-w-md rounded-full border border-[#22262E] bg-[#101013] px-3.5 py-1 text-center font-mono text-[11px] text-[#A1A1AA]">
-            <span className="text-[#10B981]">{activeSubject ? activeSubject.code : 'FOCUS'}</span>
+          <div className="mb-6 max-w-md rounded-full border border-white/[0.06] bg-[#121215] px-4 py-1.5 text-center text-xs text-[#A1A1AA]">
+            <span className="font-medium text-[#F4F4F5]">{activeSubject ? activeSubject.code : 'Focus'}</span>
             <span className="mx-1.5 opacity-40">·</span>
-            <span className="text-[#F4F4F5]">
+            <span>
               {unitTitle || activeSubject?.name || notes.trim() || 'Deep Study'}
             </span>
           </div>
@@ -359,8 +359,8 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
                 cy="164"
                 r={radius}
                 fill="none"
-                stroke="#22262E"
-                strokeWidth="1.25"
+                stroke="rgba(255,255,255,0.08)"
+                strokeWidth="1.5"
               />
               <circle
                 cx="164"
@@ -368,26 +368,26 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
                 r={radius}
                 fill="none"
                 stroke={ringStroke}
-                strokeWidth="2"
+                strokeWidth="2.5"
                 strokeDasharray={circumference}
                 strokeDashoffset={dashOffset}
-                strokeLinecap="butt"
+                strokeLinecap="round"
                 className="transition-[stroke-dashoffset] duration-300 ease-linear"
               />
             </svg>
 
             <div className="relative z-10 flex flex-col items-center text-center">
-              <span className="tabular-nums font-mono text-5xl font-semibold tracking-tight text-white sm:text-7xl">
+              <span className="tabular-nums text-5xl font-semibold tracking-tight text-white sm:text-7xl">
                 {formattedClock}
               </span>
-              <span className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#71717A]">
+              <span className="mt-2 text-xs font-medium text-[#71717A]">
                 {running ? 'Running' : 'Paused'}
               </span>
             </div>
           </div>
 
           {/* Interactive Micro-Goal Checkbox Beneath Ring */}
-          <div className="mt-5 flex items-center justify-center">
+          <div className="mt-6 flex items-center justify-center">
             {editingGoal ? (
               <form
                 onSubmit={(e) => {
@@ -404,19 +404,19 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
                   onChange={(e) => setMicroGoal(e.target.value)}
                   onBlur={() => setEditingGoal(false)}
                   placeholder="Enter session micro-goal..."
-                  className="w-64 rounded-md border border-[#10B981]/50 bg-[#101013] px-3 py-1.5 text-xs text-[#F4F4F5] outline-none"
+                  className="w-64 rounded-full border border-white/[0.12] bg-[#121215] px-4 py-1.5 text-xs text-[#F4F4F5] outline-none"
                 />
               </form>
             ) : (
-              <div className="flex items-center gap-2 rounded-md border border-[#22262E] bg-[#101013] px-3 py-1.5 text-xs">
+              <div className="flex items-center gap-2 rounded-full border border-white/[0.06] bg-[#121215] px-3.5 py-1.5 text-xs">
                 <button
                   type="button"
                   onClick={toggleMicroGoalDone}
                   aria-label="Toggle micro-goal complete"
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${
                     microGoalDone
-                      ? 'border-[#10B981] bg-[#10B981] text-[#060608]'
-                      : 'border-[#3F3F46] hover:border-[#10B981]'
+                      ? 'border-zinc-100 bg-zinc-100 text-zinc-950'
+                      : 'border-zinc-600 hover:border-zinc-400'
                   }`}
                 >
                   {microGoalDone ? <Check className="h-3 w-3" strokeWidth={2.25} /> : null}
@@ -445,9 +445,9 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
 
       {/* Custom Durations Popover (when toggled from dock) */}
       {durationsOpen && mode === 'pomodoro' ? (
-        <div className="w-full max-w-md rounded-lg border border-[#22262E] border-t-white/[0.08] bg-[#101013] p-3">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+        <div className="w-full max-w-md rounded-2xl border border-white/[0.06] bg-[#121215] p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-medium text-[#A1A1AA]">
               Custom Timer Lengths (1–180m)
             </span>
             <div className="flex items-center gap-1">
@@ -460,10 +460,10 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
                   key={ph.id}
                   type="button"
                   onClick={() => selectPhase(ph.id)}
-                  className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                     phase === ph.id
-                      ? 'border-[#10B981] bg-[#10B981]/15 text-[#10B981]'
-                      : 'border-[#22262E] text-[#71717A] hover:text-[#F4F4F5]'
+                      ? 'border-zinc-100 bg-zinc-100 text-zinc-950'
+                      : 'border-white/[0.08] text-[#71717A] hover:text-[#F4F4F5]'
                   }`}
                 >
                   {ph.label}
@@ -477,15 +477,15 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
               { key: 'shortBreakMinutes', label: 'Short Break', val: shortBreakMinutes },
               { key: 'longBreakMinutes', label: 'Long Break', val: longBreakMinutes },
             ].map((item) => (
-              <div key={item.key} className="rounded border border-[#22262E] bg-[#16161B] p-2">
-                <span className="block font-mono text-[10px] text-[#71717A]">{item.label}</span>
-                <div className="mt-1 flex items-center gap-1">
+              <div key={item.key} className="rounded-xl border border-white/[0.06] bg-[#18181B] p-2.5">
+                <span className="block text-[11px] text-[#71717A]">{item.label}</span>
+                <div className="mt-1.5 flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() =>
                       updateCustomDurations({ [item.key]: Math.max(1, item.val - 1) })
                     }
-                    className="rounded border border-[#22262E] p-1 text-[#A1A1AA] hover:text-white"
+                    className="rounded-lg border border-white/[0.08] p-1 text-[#A1A1AA] hover:text-white"
                   >
                     <Minus className="h-3 w-3" strokeWidth={1.5} />
                   </button>
@@ -498,14 +498,14 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
                       const raw = parseInt(e.target.value, 10);
                       if (!Number.isNaN(raw)) updateCustomDurations({ [item.key]: raw });
                     }}
-                    className="tabular-nums w-full rounded border border-[#22262E] bg-[#09090B] px-1 py-0.5 text-center font-mono text-xs text-white outline-none focus:border-[#10B981]"
+                    className="tabular-nums w-full rounded-lg border border-white/[0.08] bg-[#09090B] px-1 py-0.5 text-center text-xs text-white outline-none focus:border-zinc-400"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       updateCustomDurations({ [item.key]: Math.min(180, item.val + 1) })
                     }
-                    className="rounded border border-[#22262E] p-1 text-[#A1A1AA] hover:text-white"
+                    className="rounded-lg border border-white/[0.08] p-1 text-[#A1A1AA] hover:text-white"
                   >
                     <Plus className="h-3 w-3" strokeWidth={1.5} />
                   </button>
@@ -518,7 +518,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
 
       {/* Auto-Hiding Floating Bottom Dock */}
       <div
-        className={`ui-transition flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#22262E] border-t-white/[0.08] bg-[#101013] px-3 py-1.5 ${
+        className={`ui-transition flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/[0.08] bg-[#121215] px-3 py-1.5 ${
           dockVisible || !running || sessionCompleted || durationsOpen
             ? 'opacity-100'
             : 'pointer-events-none opacity-15'
@@ -527,7 +527,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
         <button
           type="button"
           onClick={() => (running ? pause() : start(true))}
-          className="ui-transition inline-flex items-center gap-1.5 rounded-full bg-[#10B981] px-3.5 py-1.5 text-xs font-semibold text-[#060608] hover:bg-emerald-400"
+          className="ui-transition inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3.5 py-1.5 text-xs font-medium text-zinc-950 hover:bg-white"
         >
           {running ? (
             <>
@@ -548,7 +548,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
               type="button"
               onClick={() => addMinutes(5)}
               title="Add 5 minutes (+)"
-              className="ui-transition inline-flex items-center gap-1 rounded-full border border-[#22262E] bg-[#16161B] px-2.5 py-1.5 font-mono text-[11px] text-[#F4F4F5] hover:border-zinc-600"
+              className="ui-transition inline-flex items-center gap-1 rounded-full border border-white/[0.06] bg-[#18181B] px-2.5 py-1.5 text-xs text-[#F4F4F5] hover:border-white/[0.14]"
             >
               <Plus className="h-3 w-3" strokeWidth={1.5} />
               <span>5m</span>
@@ -557,10 +557,10 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
               type="button"
               onClick={() => setDurationsOpen((v) => !v)}
               title="Customize focus & break durations"
-              className={`ui-transition inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 font-mono text-[11px] ${
+              className={`ui-transition inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs ${
                 durationsOpen
-                  ? 'border-[#10B981]/50 bg-[#10B981]/10 text-[#10B981]'
-                  : 'border-[#22262E] bg-[#16161B] text-[#A1A1AA] hover:text-[#F4F4F5]'
+                  ? 'border-white/[0.2] bg-white/[0.12] text-[#F4F4F5]'
+                  : 'border-white/[0.06] bg-[#18181B] text-[#A1A1AA] hover:text-[#F4F4F5]'
               }`}
             >
               <SlidersHorizontal className="h-3 w-3" strokeWidth={1.5} />
@@ -573,7 +573,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
           type="button"
           onClick={reset}
           title="Reset timer"
-          className="ui-transition inline-flex items-center gap-1 rounded-full border border-[#22262E] bg-[#16161B] px-2.5 py-1.5 text-[11px] text-[#A1A1AA] hover:text-[#F4F4F5]"
+          className="ui-transition inline-flex items-center gap-1 rounded-full border border-white/[0.06] bg-[#18181B] px-2.5 py-1.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
         >
           <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
           <span className="hidden sm:inline">Reset</span>
@@ -584,22 +584,22 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
           disabled={!canLogSession || saving}
           onClick={handleLogAndExit}
           title={canLogSession ? 'Log study session' : 'Active after 1 minute elapsed'}
-          className="ui-transition inline-flex items-center gap-1 rounded-full border border-[#22262E] bg-[#16161B] px-2.5 py-1.5 text-[11px] text-[#F4F4F5] hover:border-zinc-600 disabled:opacity-40"
+          className="ui-transition inline-flex items-center gap-1 rounded-full border border-white/[0.06] bg-[#18181B] px-2.5 py-1.5 text-xs text-[#F4F4F5] hover:border-white/[0.14] disabled:opacity-40"
         >
           <Save className="h-3 w-3" strokeWidth={1.5} />
           <span className="hidden sm:inline">{saving ? 'Logging...' : 'Log'}</span>
         </button>
 
-        <div className="h-4 w-px bg-[#22262E]" />
+        <div className="h-4 w-px bg-white/[0.08]" />
 
         <button
           type="button"
           onClick={() => setSoundIndex((i) => (i + 1) % SOUND_MODES.length)}
           title="Cycle ambient soundscape"
-          className={`ui-transition inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[11px] ${
+          className={`ui-transition inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs ${
             activeSound.id !== 'off'
-              ? 'border-[#10B981]/50 bg-[#10B981]/10 text-[#10B981]'
-              : 'border-[#22262E] bg-[#16161B] text-[#A1A1AA] hover:text-[#F4F4F5]'
+              ? 'border-white/[0.2] bg-white/[0.12] text-[#F4F4F5]'
+              : 'border-white/[0.06] bg-[#18181B] text-[#A1A1AA] hover:text-[#F4F4F5]'
           }`}
         >
           {activeSound.id === 'off' ? (
@@ -614,10 +614,10 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
           type="button"
           onClick={() => setOledMode((v) => !v)}
           title="Toggle Pure Black (OLED)"
-          className={`ui-transition inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 font-mono text-[11px] ${
+          className={`ui-transition inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs ${
             oledMode
-              ? 'border-[#10B981]/50 bg-[#10B981]/10 text-[#10B981]'
-              : 'border-[#22262E] bg-[#16161B] text-[#A1A1AA] hover:text-[#F4F4F5]'
+              ? 'border-white/[0.2] bg-white/[0.12] text-[#F4F4F5]'
+              : 'border-white/[0.06] bg-[#18181B] text-[#A1A1AA] hover:text-[#F4F4F5]'
           }`}
         >
           <Moon className="h-3 w-3" strokeWidth={1.5} />
@@ -629,7 +629,7 @@ export function FocusModeOverlay({ onMarkSyllabusUnitComplete }) {
           onClick={toggleFullscreen}
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
           title="Toggle fullscreen (F)"
-          className="ui-transition inline-flex items-center gap-1 rounded-full border border-[#22262E] bg-[#16161B] px-2.5 py-1.5 text-[11px] text-[#A1A1AA] hover:text-[#F4F4F5]"
+          className="ui-transition inline-flex items-center gap-1 rounded-full border border-white/[0.06] bg-[#18181B] px-2.5 py-1.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F5]"
         >
           {isFullscreen ? (
             <Minimize2 className="h-3.5 w-3.5" strokeWidth={1.5} />

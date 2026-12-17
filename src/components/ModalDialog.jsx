@@ -82,12 +82,12 @@ export function ModalDialog({
       ref={dialogRef}
       closedby={lightDismiss ? 'any' : 'closerequest'}
       aria-labelledby={titleId}
-      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-lg border border-[#E5E7EB] bg-white p-0 text-[#18181B] shadow-none dark:border-[#22262E] dark:bg-[#101013] dark:text-[#F4F4F5] max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:max-h-[85dvh] max-md:w-full max-md:max-w-none max-md:overflow-y-auto max-md:rounded-b-none max-md:rounded-t-2xl max-md:pb-[env(safe-area-inset-bottom)] max-md:sheet-slide-up`}
+      className={`m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-2xl border border-[#E5E7EB] bg-white p-0 text-[#18181B] shadow-none dark:border-white/[0.06] dark:bg-[#121215] dark:text-[#F4F4F5] max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:max-h-[85dvh] max-md:w-full max-md:max-w-none max-md:overflow-y-auto max-md:rounded-b-none max-md:rounded-t-2xl max-md:pb-[env(safe-area-inset-bottom)] max-md:sheet-slide-up`}
     >
       <div className="flex justify-center pt-2 md:hidden">
         <span className="h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700" />
       </div>
-      <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] px-4 py-3 dark:border-[#22262E]">
+      <div className="flex items-start justify-between gap-3 border-b border-[#E5E7EB] px-5 py-3.5 dark:border-white/[0.06]">
         <div className="min-w-0">
           <h1
             id={titleId}
@@ -105,12 +105,12 @@ export function ModalDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Close modal"
-          className="ui-transition rounded p-1 text-[#71717A] hover:bg-zinc-100 hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:bg-zinc-800 dark:hover:text-[#F4F4F5]"
+          className="ui-transition rounded-lg p-1 text-[#71717A] hover:bg-zinc-100 hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:bg-[#18181B] dark:hover:text-[#F4F4F5]"
         >
           <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
       </div>
-      <div className="p-4">{children}</div>
+      <div className="p-5">{children}</div>
     </dialog>
   );
 }

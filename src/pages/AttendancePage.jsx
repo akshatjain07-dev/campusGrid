@@ -505,39 +505,47 @@ export function AttendancePage({
   }, [validSubjects, simLeaveDays, defaultTarget]);
 
   const inputCls =
-    'w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#18181B] outline-none focus:border-[#10B981] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]';
+    'w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#18181B] outline-none focus:border-zinc-500 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:focus:border-zinc-400';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-balance text-base font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
+          <h1 className="text-balance text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             Attendance &amp; Analytics
           </h1>
-          <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-            Live margin tracking against the {defaultTarget}% threshold, recovery timeline, and leave simulator.
+          <p className="mt-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+            Tracking margin against {defaultTarget}% mandatory criteria, recovery timeline, and leave impact
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={cleaning}
-            onClick={handleCleanCoursesClick}
-            className={`ui-transition inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:opacity-50 ${
-              needsCourseCleanup
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400'
-                : 'border-[#E5E7EB] bg-white text-[#71717A] hover:text-[#18181B] dark:border-[#22262E] dark:bg-[#101013] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
-            }`}
-          >
-            <Wrench className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>{cleaning ? 'Cleaning...' : 'Fix & Clean Courses'}</span>
-          </button>
+          {needsCourseCleanup ? (
+            <button
+              type="button"
+              disabled={cleaning}
+              onClick={handleCleanCoursesClick}
+              className="ui-transition inline-flex items-center gap-1.5 rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-500/15 disabled:opacity-50 dark:text-rose-400"
+            >
+              <Wrench className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>{cleaning ? 'Cleaning...' : 'Fix & Clean Courses'}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={cleaning}
+              onClick={handleCleanCoursesClick}
+              className="ui-transition inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#71717A] hover:text-[#18181B] disabled:opacity-50 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            >
+              <Wrench className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>{cleaning ? 'Cleaning...' : 'Clean Courses'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setTimetableModalOpen(true)}
-            className="ui-transition inline-flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#71717A] hover:text-[#18181B] dark:border-[#22262E] dark:bg-[#101013] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            className="ui-transition inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#71717A] hover:text-[#18181B] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
           >
             <CalendarDays className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Timetable</span>
@@ -545,24 +553,24 @@ export function AttendancePage({
           <button
             type="button"
             onClick={() => setSyncModalOpen(true)}
-            className="ui-transition inline-flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-zinc-50 dark:border-[#22262E] dark:bg-[#101013] dark:text-[#F4F4F5] dark:hover:bg-[#16161B]"
+            className="ui-transition inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#18181B] hover:bg-zinc-50 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-white/[0.08]"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-[#10B981]" strokeWidth={1.5} />
+            <RefreshCw className="h-3.5 w-3.5 text-[#71717A] dark:text-[#A1A1AA]" strokeWidth={1.5} />
             <span>Sync TCS iON</span>
           </button>
           <button
             type="button"
             disabled={loggingTodayAll || subjects.length === 0}
             onClick={handleLogTodayAllPresent}
-            className="ui-transition inline-flex items-center gap-1.5 rounded-md border border-[#10B981]/35 bg-[#10B981]/10 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-[#10B981] hover:text-[#070709] disabled:opacity-50 dark:text-[#10B981] dark:hover:text-[#070709]"
+            className="ui-transition inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#18181B] hover:bg-zinc-50 disabled:opacity-50 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-white/[0.08]"
           >
-            <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <CheckCheck className="h-3.5 w-3.5 text-[#71717A] dark:text-[#A1A1AA]" strokeWidth={1.5} />
             <span>{loggingTodayAll ? 'Logging...' : 'Log Today'}</span>
           </button>
           <button
             type="button"
             onClick={onOpenAddSubject}
-            className="ui-transition inline-flex items-center gap-1.5 rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709] hover:bg-emerald-400"
+            className="ui-transition inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Add Course</span>
@@ -574,10 +582,10 @@ export function AttendancePage({
       {toast ? (
         <div
           role="status"
-          className="obsidian-card flex flex-wrap items-center justify-between gap-2 border-[#10B981]/40 px-3.5 py-2 text-xs text-[#18181B] dark:text-[#F4F4F5]"
+          className="obsidian-card flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs text-[#18181B] dark:text-[#F4F4F5]"
         >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" strokeWidth={1.5} />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             <span>{toast.message}</span>
           </div>
           <div className="flex items-center gap-2">
@@ -589,7 +597,7 @@ export function AttendancePage({
                   setToast(null);
                   await fn();
                 }}
-                className="ui-transition inline-flex items-center gap-1 rounded border border-[#10B981]/40 bg-[#10B981]/10 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700 hover:bg-[#10B981]/20 dark:text-[#10B981]"
+                className="ui-transition inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-[#18181B] hover:bg-zinc-200 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-white/[0.1]"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
                 <span>Undo</span>
@@ -608,19 +616,19 @@ export function AttendancePage({
       ) : null}
 
       {/* Top 4-Card Summary Strip (2-col on mobile) */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
         {/* Card 1: Overall Attendance (Primary KPI) */}
-        <div className="obsidian-card p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-1">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+        <div className="obsidian-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
               Overall Attendance
             </p>
             {overallSummary.totalClasses > 0 ? (
               <span
-                className={`tabular-nums rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+                className={`tabular-nums rounded-full px-2 py-0.5 text-[11px] font-medium ${
                   overallSummary.overallPct >= defaultTarget
-                    ? 'bg-[#10B981]/10 text-emerald-700 dark:text-[#10B981]'
-                    : 'bg-red-500/10 text-red-600 dark:text-red-400'
+                    ? 'bg-zinc-100 text-[#71717A] dark:bg-[#18181B] dark:text-[#A1A1AA]'
+                    : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
                 }`}
               >
                 {overallSummary.overallPct >= defaultTarget
@@ -631,31 +639,29 @@ export function AttendancePage({
           </div>
 
           <p
-            className={`tabular-nums mt-1 font-mono text-xl font-semibold sm:text-2xl ${
+            className={`tabular-nums mt-2 text-2xl font-semibold tracking-tight ${
               overallSummary.totalClasses === 0
                 ? 'text-[#71717A] dark:text-[#A1A1AA]'
-                : overallSummary.overallPct >= 80
-                  ? 'text-emerald-600 dark:text-[#10B981]'
-                  : overallSummary.overallPct >= defaultTarget
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : 'text-red-600 dark:text-red-400'
+                : overallSummary.overallPct < defaultTarget
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-[#18181B] dark:text-[#F4F4F5]'
             }`}
           >
             {overallSummary.overallPct.toFixed(1)}%
           </p>
 
-          <p className="tabular-nums mt-1 font-mono text-[10px] text-[#71717A] sm:text-[11px] dark:text-[#A1A1AA]">
+          <p className="tabular-nums mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
             {overallSummary.totalPresent} Present · {overallSummary.totalAbsent} Absent · {overallSummary.totalClasses} Total
           </p>
 
-          <div className="relative mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-zinc-200 dark:bg-[#16161B]">
+          <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/[0.06]">
             <div
-              className={`h-full ui-transition ${
-                overallSummary.overallPct >= 80
-                  ? 'bg-[#10B981]'
-                  : overallSummary.overallPct >= defaultTarget
-                    ? 'bg-amber-500'
-                    : 'bg-red-500'
+              className={`h-full rounded-full ui-transition ${
+                overallSummary.overallPct < defaultTarget
+                  ? 'bg-rose-400/80'
+                  : overallSummary.overallPct >= 100
+                    ? 'bg-emerald-500/60 dark:bg-emerald-200/50'
+                    : 'bg-zinc-800/85 dark:bg-zinc-200/85'
               }`}
               style={{
                 width: `${Math.min(100, Math.max(0, overallSummary.overallPct))}%`,
@@ -663,64 +669,63 @@ export function AttendancePage({
             />
             <div
               style={{ left: `${defaultTarget}%` }}
-              className="pointer-events-none absolute inset-y-0 w-px border-l border-dashed border-zinc-600 dark:border-zinc-300"
+              className="pointer-events-none absolute inset-y-0 w-px bg-zinc-500/60 dark:bg-white/25"
             />
           </div>
         </div>
 
-        <div className="obsidian-card p-3.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-[#10B981]">
+        <div className="obsidian-card p-5">
+          <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
             Safe (&ge; 80%)
           </p>
-          <p className="tabular-nums mt-1 font-mono text-2xl font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             {analytics.safeCount}
           </p>
-          <p className="mt-1 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+          <p className="mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
             Courses on track
           </p>
         </div>
 
-        <div className="obsidian-card p-3.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+        <div className="obsidian-card p-5">
+          <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
             Borderline ({defaultTarget}.0%–79.9%)
           </p>
-          <p className="tabular-nums mt-1 font-mono text-2xl font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             {analytics.borderlineCount}
           </p>
-          <p className="mt-1 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+          <p className="mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
             Tight buffer margin
           </p>
         </div>
 
-        <div className="obsidian-card p-3.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400">
+        <div className="obsidian-card p-5">
+          <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
             Risk &lt; {defaultTarget}%
           </p>
-          <p className="tabular-nums mt-1 font-mono text-2xl font-semibold text-red-600 dark:text-red-400">
+          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-rose-600 dark:text-rose-400">
             {analytics.riskCount}
           </p>
-          <p className="mt-1 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+          <p className="mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
             Detention warning
           </p>
         </div>
       </div>
 
       {/* Main 2-Column Layout (65% Left / 35% Right) */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        {/* Left: Course Attendance List with 75% dashed line & inline steppers */}
-        <section className="obsidian-card p-4 lg:col-span-8">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Left: Course Attendance List with 75% threshold tick & inline steppers */}
+        <section className="obsidian-card p-5 sm:p-6 lg:col-span-8">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                 Course Attendance
               </h2>
-              <span className="font-mono text-[10px] text-[#71717A]">
-                ({defaultTarget}% dashed line)
-              </span>
+              <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                Threshold tick set at {defaultTarget}%
+              </p>
             </div>
-            <span className="tabular-nums obsidian-elevated px-2 py-0.5 font-mono text-[11px] font-medium text-[#18181B] dark:text-[#F4F4F5]">
-              Total: {overallSummary.totalPresent}/{overallSummary.totalClasses} (
-              {overallSummary.overallPct.toFixed(1)}%)
+            <span className="tabular-nums obsidian-elevated px-2.5 py-1 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]">
+              Total: {overallSummary.totalPresent}/{overallSummary.totalClasses} ({overallSummary.overallPct.toFixed(1)}%)
             </span>
           </div>
 
@@ -729,7 +734,7 @@ export function AttendancePage({
               No courses found. Click Sync TCS iON or Add Course.
             </p>
           ) : (
-            <div className="divide-y divide-[#E5E7EB] dark:divide-[#22262E]">
+            <div className="divide-y divide-[#E5E7EB] dark:divide-white/[0.06]">
               {filtered.map((sub) => {
                 const targetPct = Number(sub.target_percentage) || defaultTarget;
                 const att = Number(sub.attended_classes) || 0;
@@ -737,26 +742,27 @@ export function AttendancePage({
                 const stats = calcAttendanceStats(att, tot, targetPct);
                 const isEditing = editingRowId === sub.id;
 
-                const barColor =
-                  stats.status === 'red'
-                    ? 'bg-red-500'
-                    : stats.status === 'amber'
-                      ? 'bg-amber-500'
-                      : 'bg-[#10B981]';
+                const isBelowTarget = stats.percentage < targetPct;
+                const barColor = isBelowTarget
+                  ? 'bg-rose-400/80'
+                  : stats.percentage >= 100
+                    ? 'bg-emerald-500/60 dark:bg-emerald-200/50'
+                    : 'bg-zinc-800/85 dark:bg-zinc-200/85';
 
                 return (
-                  <div key={sub.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                  <div key={sub.id} className="space-y-2.5 py-3.5 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <span className="obsidian-elevated shrink-0 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                        <span className="shrink-0 text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                           {sub.code}
                         </span>
-                        <span className="truncate text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                        <span className="text-[#71717A]/50">·</span>
+                        <span className="truncate text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
                           {sub.name}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
                         {isEditing ? (
                           <div className="flex items-center gap-1">
                             <input
@@ -765,16 +771,16 @@ export function AttendancePage({
                               aria-label="Attended"
                               value={editAttended}
                               onChange={(e) => setEditAttended(e.target.value)}
-                              className="tabular-nums w-12 rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-right text-xs dark:border-[#22262E] dark:bg-[#16161B]"
+                              className="tabular-nums w-14 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-right text-xs dark:border-white/[0.08] dark:bg-[#18181B]"
                             />
-                            <span>/</span>
+                            <span className="text-[#71717A]">/</span>
                             <input
                               type="number"
                               min={0}
                               aria-label="Total"
                               value={editTotal}
                               onChange={(e) => setEditTotal(e.target.value)}
-                              className="tabular-nums w-12 rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-right text-xs dark:border-[#22262E] dark:bg-[#16161B]"
+                              className="tabular-nums w-14 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-right text-xs dark:border-white/[0.08] dark:bg-[#18181B]"
                             />
                             <input
                               type="number"
@@ -783,23 +789,23 @@ export function AttendancePage({
                               aria-label="Target"
                               value={editTarget}
                               onChange={(e) => setEditTarget(e.target.value)}
-                              className="tabular-nums w-12 rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-right text-xs dark:border-[#22262E] dark:bg-[#16161B]"
+                              className="tabular-nums w-14 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-right text-xs dark:border-white/[0.08] dark:bg-[#18181B]"
                             />
                             <button
                               type="button"
                               onClick={() => saveInlineEdit(sub)}
                               aria-label="Save edit"
-                              className="rounded bg-[#10B981] p-1 text-[#070709]"
+                              className="rounded-lg bg-zinc-900 p-1.5 text-white dark:bg-zinc-100 dark:text-zinc-950"
                             >
-                              <Check className="h-3 w-3" strokeWidth={2} />
+                              <Check className="h-3.5 w-3.5" strokeWidth={2} />
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingRowId(null)}
                               aria-label="Cancel edit"
-                              className="rounded border border-[#E5E7EB] p-1 text-[#71717A] dark:border-[#22262E]"
+                              className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#71717A] dark:border-white/[0.08]"
                             >
-                              <X className="h-3 w-3" strokeWidth={1.5} />
+                              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
                             </button>
                           </div>
                         ) : (
@@ -807,27 +813,23 @@ export function AttendancePage({
                             <span className="tabular-nums text-[#71717A] dark:text-[#A1A1AA]">
                               {att}/{tot}
                             </span>
-                            <span className="tabular-nums text-[10px] text-[#71717A]">
+                            <span className="tabular-nums text-[11px] text-[#71717A]">
                               {Math.max(0, tot - att)} abs
                             </span>
                             <span
-                              className={`tabular-nums rounded px-1.5 py-0.5 font-semibold ${
-                                stats.status === 'red'
-                                  ? 'bg-red-500/10 text-red-600 dark:text-red-400'
-                                  : stats.status === 'amber'
-                                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                                    : 'bg-[#10B981]/10 text-emerald-700 dark:text-[#10B981]'
+                              className={`tabular-nums font-semibold ${
+                                isBelowTarget
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : 'text-[#18181B] dark:text-[#F4F4F5]'
                               }`}
                             >
                               {stats.percentage.toFixed(1)}%
                             </span>
                             <span
-                              className={`tabular-nums rounded px-1.5 py-0.5 text-[10px] ${
-                                stats.status === 'red'
-                                  ? 'bg-red-500/10 text-red-600 dark:text-red-400'
-                                  : stats.status === 'amber'
-                                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                                    : 'bg-zinc-100 text-[#71717A] dark:bg-[#16161B] dark:text-[#A1A1AA]'
+                              className={`tabular-nums rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                                isBelowTarget
+                                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                  : 'bg-zinc-100 text-[#71717A] dark:bg-[#18181B] dark:text-[#A1A1AA]'
                               }`}
                             >
                               {stats.percentage >= targetPct
@@ -839,16 +841,16 @@ export function AttendancePage({
                       </div>
                     </div>
 
-                    {/* Progress bar + 75% dashed line + steppers */}
+                    {/* Progress bar + 75% tick + steppers */}
                     <div className="flex flex-wrap items-center gap-3">
-                      <div className="relative h-2 min-w-[160px] flex-1 overflow-hidden rounded-sm bg-zinc-200 dark:bg-[#16161B]">
+                      <div className="relative h-1.5 min-w-[160px] flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-white/[0.06]">
                         <div
-                          className={`h-full ${barColor} ui-transition`}
+                          className={`h-full rounded-full ${barColor} ui-transition`}
                           style={{ width: `${Math.min(100, Math.max(0, stats.percentage))}%` }}
                         />
                         <div
-                          style={{ left: '75%' }}
-                          className="pointer-events-none absolute inset-y-0 w-px border-l border-dashed border-zinc-500 dark:border-zinc-400"
+                          style={{ left: `${targetPct}%` }}
+                          className="pointer-events-none absolute inset-y-0 w-px bg-zinc-500/60 dark:bg-white/25"
                         />
                       </div>
 
@@ -857,7 +859,7 @@ export function AttendancePage({
                           <button
                             type="button"
                             onClick={() => handlePresent(sub)}
-                            className="ui-transition inline-flex min-h-[38px] min-w-[40px] items-center justify-center rounded border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 font-mono text-xs font-medium text-emerald-700 hover:bg-[#10B981] hover:text-[#070709] dark:text-[#10B981] dark:hover:text-[#070709]"
+                            className="ui-transition inline-flex min-h-[38px] min-w-[40px] items-center justify-center rounded-xl border border-[#E5E7EB] bg-zinc-50 px-2.5 text-xs font-medium text-[#18181B] hover:bg-zinc-900 hover:text-white dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
                           >
                             +1
                           </button>
@@ -865,7 +867,7 @@ export function AttendancePage({
                             type="button"
                             onClick={() => handleAbsent(sub)}
                             title="Log +1 Absent"
-                            className="ui-transition inline-flex min-h-[38px] min-w-[40px] items-center justify-center rounded border border-red-500/30 bg-red-500/10 px-2.5 font-mono text-xs font-medium text-red-600 hover:bg-red-500 hover:text-white dark:text-red-400"
+                            className="ui-transition inline-flex min-h-[38px] min-w-[40px] items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 px-2.5 text-xs font-medium text-rose-600 hover:bg-rose-500 hover:text-white dark:text-rose-400"
                           >
                             Abs
                           </button>
@@ -875,7 +877,7 @@ export function AttendancePage({
                             disabled={tot <= 0}
                             title="Decrement (-1)"
                             aria-label={`Decrement ${sub.code}`}
-                            className="ui-transition inline-flex min-h-[38px] min-w-[40px] items-center justify-center rounded border border-[#E5E7EB] text-[#71717A] hover:text-[#18181B] disabled:opacity-40 dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                            className="ui-transition inline-flex min-h-[38px] min-w-[40px] items-center justify-center rounded-xl border border-[#E5E7EB] text-[#71717A] hover:text-[#18181B] disabled:opacity-40 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                           >
                             <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
@@ -883,7 +885,7 @@ export function AttendancePage({
                             type="button"
                             onClick={() => handleCancelled(sub)}
                             title="Mark Cancelled (no count change)"
-                            className="ui-transition inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded border border-[#E5E7EB] text-[#71717A] hover:text-[#18181B] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                            className="ui-transition inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-[#E5E7EB] text-[#71717A] hover:text-[#18181B] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                           >
                             <Ban className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
@@ -892,7 +894,7 @@ export function AttendancePage({
                             onClick={() => startInlineEdit(sub)}
                             title="Edit counts"
                             aria-label={`Edit ${sub.code}`}
-                            className="ui-transition inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded border border-[#E5E7EB] text-[#71717A] hover:text-[#18181B] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                            className="ui-transition inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-[#E5E7EB] text-[#71717A] hover:text-[#18181B] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                           >
                             <Edit3 className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
@@ -906,17 +908,17 @@ export function AttendancePage({
           )}
 
           {activityLog.length > 0 ? (
-            <div className="mt-4 border-t border-[#E5E7EB] pt-3 dark:border-[#22262E]">
-              <p className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+            <div className="mt-5 border-t border-[#E5E7EB] pt-3.5 dark:border-white/[0.06]">
+              <p className="mb-2 text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 Recent Activity
               </p>
-              <div className="space-y-1 text-[11px]">
+              <div className="space-y-1.5 text-xs">
                 {activityLog.slice(0, 4).map((a) => (
-                  <div key={a.id} className="flex items-center justify-between gap-2 font-mono">
+                  <div key={a.id} className="flex items-center justify-between gap-2">
                     <span className="text-[#71717A] dark:text-[#A1A1AA]">
-                      {a.time} · <strong className="text-[#18181B] dark:text-[#F4F4F5]">{a.code}</strong> · {a.action}
+                      {a.time} · <strong className="font-medium text-[#18181B] dark:text-[#F4F4F5]">{a.code}</strong> · {a.action}
                     </span>
-                    <span className="text-[#71717A] dark:text-[#A1A1AA]">{a.detail}</span>
+                    <span className="tabular-nums text-[#71717A] dark:text-[#A1A1AA]">{a.detail}</span>
                   </div>
                 ))}
               </div>
@@ -925,26 +927,26 @@ export function AttendancePage({
         </section>
 
         {/* Right Panel: 2 Stacked Live Cards */}
-        <div className="space-y-3 lg:col-span-4">
+        <div className="space-y-5 lg:col-span-4">
           {/* Card 1: Leave Simulator */}
-          <section className="obsidian-card p-4">
+          <section className="obsidian-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+              <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                 Leave Simulator
               </h2>
               <button
                 type="button"
                 onClick={() => setSimLeaveDays(0)}
-                className="font-mono text-[10px] text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                className="text-xs font-medium text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
               >
-                Reset Simulation
+                Reset
               </button>
             </div>
 
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[#71717A] dark:text-[#A1A1AA]">Missed Days</span>
-                <span className="tabular-nums font-mono font-semibold text-[#10B981]">
+                <span className="tabular-nums font-medium text-[#18181B] dark:text-[#F4F4F5]">
                   {simLeaveDays} {simLeaveDays === 1 ? 'day' : 'days'}
                 </span>
               </div>
@@ -956,31 +958,31 @@ export function AttendancePage({
                 aria-label="Simulated missed days"
                 value={simLeaveDays}
                 onChange={(e) => setSimLeaveDays(Number(e.target.value))}
-                className="w-full accent-[#10B981]"
+                className="w-full accent-zinc-900 dark:accent-zinc-100"
               />
-              <div className="flex justify-between font-mono text-[10px] text-[#71717A]">
+              <div className="flex justify-between text-[11px] text-[#71717A]">
                 {[0, 1, 2, 3, 4, 5, 6, 7].map((d) => (
                   <span key={d}>{d}d</span>
                 ))}
               </div>
 
-              <div className="obsidian-elevated space-y-1 p-2.5 text-xs">
+              <div className="obsidian-elevated space-y-1.5 p-3 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[#71717A] dark:text-[#A1A1AA]">Projected Overall</span>
-                  <span className="tabular-nums font-mono font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                  <span className="tabular-nums font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                     {simulation.currentOverall.toFixed(1)}% &rarr;{' '}
                     <span
                       className={
                         simulation.projectedOverall < defaultTarget
-                          ? 'text-red-500 dark:text-red-400'
-                          : 'text-[#10B981]'
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-[#18181B] dark:text-[#F4F4F5]'
                       }
                     >
                       {simulation.projectedOverall.toFixed(1)}%
                     </span>
                   </span>
                 </div>
-                <div className="flex items-center justify-between font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                <div className="flex items-center justify-between text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                   <span>Present / Total</span>
                   <span className="tabular-nums">
                     {simulation.curTotalAtt}/{simulation.curTotalHeld} &rarr;{' '}
@@ -990,18 +992,18 @@ export function AttendancePage({
               </div>
 
               {simulation.newlyAtRisk.length > 0 ? (
-                <div className="rounded-md bg-red-500/10 p-2.5 text-[11px] text-red-600 dark:text-red-400">
-                  <p className="font-semibold">
+                <div className="rounded-xl bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-400">
+                  <p className="font-medium">
                     Newly at risk (&lt; {defaultTarget}%):
                   </p>
-                  <p className="mt-0.5 font-mono">
+                  <p className="mt-1 tabular-nums text-[11px]">
                     {simulation.newlyAtRisk
                       .map((r) => `${r.code} (${r.simPct.toFixed(1)}%)`)
                       .join(' · ')}
                   </p>
                 </div>
               ) : (
-                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                   {simLeaveDays === 0
                     ? 'Slide 1–7 days to forecast detention impact.'
                     : 'No additional courses drop below threshold.'}
@@ -1011,8 +1013,8 @@ export function AttendancePage({
           </section>
 
           {/* Card 2: Theory vs Lab Breakdown */}
-          <section className="obsidian-card p-4">
-            <h2 className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+          <section className="obsidian-card p-5 sm:p-6">
+            <h2 className="mb-3 text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
               Theory vs. Lab Breakdown
             </h2>
 
@@ -1027,12 +1029,12 @@ export function AttendancePage({
                     strokeDasharray="2 2"
                     horizontal={false}
                     stroke="currentColor"
-                    className="text-zinc-200 dark:text-zinc-800"
+                    className="text-zinc-200 dark:text-white/[0.06]"
                   />
                   <XAxis
                     type="number"
                     domain={[0, 100]}
-                    tick={{ fontSize: 10, fill: '#71717A', fontFamily: 'JetBrains Mono' }}
+                    tick={{ fontSize: 11, fill: '#71717A', fontFamily: 'Plus Jakarta Sans' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -1040,29 +1042,24 @@ export function AttendancePage({
                     type="category"
                     dataKey="category"
                     width={72}
-                    tick={{ fontSize: 10, fill: '#A1A1AA', fontFamily: 'JetBrains Mono' }}
+                    tick={{ fontSize: 11, fill: '#A1A1AA', fontFamily: 'Plus Jakarta Sans' }}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <ReferenceLine x={75} stroke="#71717A" strokeDasharray="3 3" strokeWidth={1} />
+                  <ReferenceLine x={75} stroke="rgba(255,255,255,0.25)" strokeDasharray="3 3" strokeWidth={1} />
                   <Tooltip
                     formatter={(val) => [`${val}%`, 'Average']}
                     contentStyle={{
-                      backgroundColor: '#101013',
-                      border: '1px solid #22262E',
-                      borderRadius: '6px',
-                      fontSize: '11px',
+                      backgroundColor: '#121215',
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      borderRadius: '12px',
+                      fontSize: '12px',
                       color: '#F4F4F5',
                     }}
                   />
-                  <Bar dataKey="percentage" radius={[0, 3, 3, 0]} maxBarSize={20}>
+                  <Bar dataKey="percentage" radius={[0, 4, 4, 0]} maxBarSize={18}>
                     {analytics.categoryChart.map((entry) => {
-                      const fill =
-                        entry.percentage >= 80
-                          ? '#10B981'
-                          : entry.percentage >= 75
-                            ? '#F59E0B'
-                            : '#EF4444';
+                      const fill = entry.percentage >= 75 ? '#E4E4E7' : '#FB7185';
                       return <Cell key={entry.category} fill={fill} />;
                     })}
                   </Bar>
@@ -1071,12 +1068,12 @@ export function AttendancePage({
             </div>
 
             {analytics.lowLectureCourses.length > 0 ? (
-              <div className="mt-2.5 rounded-md bg-amber-500/10 p-2.5 text-[11px] text-amber-700 dark:text-amber-400">
-                <div className="flex items-center gap-1.5 font-semibold">
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+              <div className="mt-3 rounded-xl border border-white/[0.06] bg-zinc-100 p-3 text-xs text-[#71717A] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                <div className="flex items-center gap-1.5 font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-400" strokeWidth={1.5} />
                   <span>Low-Lecture Swing (&gt; 4% / absence)</span>
                 </div>
-                <p className="mt-1 font-mono text-[10px]">
+                <p className="mt-1 tabular-nums text-[11px]">
                   {analytics.lowLectureCourses
                     .map((c) => `${c.code} (-${c.drop.toFixed(1)}%)`)
                     .join(' · ')}
@@ -1096,7 +1093,7 @@ export function AttendancePage({
         maxWidthClass="max-w-2xl"
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-1 rounded-md border border-[#E5E7EB] p-0.5 dark:border-[#22262E]">
+          <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#E5E7EB] bg-zinc-100 p-1 dark:border-white/[0.06] dark:bg-[#18181B]">
             {[
               { id: 'bookmarklet', label: '1-Click Bookmarklet', icon: Bookmark },
               { id: 'extension', label: 'Chrome Extension', icon: Puzzle },
@@ -1108,9 +1105,9 @@ export function AttendancePage({
                   key={m.id}
                   type="button"
                   onClick={() => setSyncMethod(m.id)}
-                  className={`ui-transition flex items-center justify-center gap-1.5 rounded px-2 py-1.5 text-xs font-medium ${
+                  className={`ui-transition flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium ${
                     syncMethod === m.id
-                      ? 'bg-[#10B981] text-[#070709] font-semibold'
+                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
                       : 'text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                   }`}
                 >
@@ -1123,7 +1120,7 @@ export function AttendancePage({
 
           {syncMethod === 'bookmarklet' ? (
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-[#10B981]/40 bg-[#10B981]/5 p-4">
+              <div className="obsidian-elevated flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <p className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                     Drag to Bookmarks Bar
@@ -1140,7 +1137,7 @@ export function AttendancePage({
                       e.preventDefault();
                       showToast('Drag "Sync CampusGrid" to your bookmarks bar, then click it on TCS iON.');
                     }}
-                    className="ui-transition inline-flex cursor-grab items-center gap-1.5 rounded-md border border-[#10B981] bg-[#070709] px-3 py-1.5 font-mono text-xs font-semibold text-[#10B981]"
+                    className="ui-transition inline-flex cursor-grab items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-950"
                   >
                     <Bookmark className="h-3.5 w-3.5" strokeWidth={1.5} />
                     <span>Sync CampusGrid</span>
@@ -1148,9 +1145,9 @@ export function AttendancePage({
                   <button
                     type="button"
                     onClick={handleCopyBookmarklet}
-                    className="obsidian-elevated inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium"
+                    className="ui-transition inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium dark:border-white/[0.08] dark:bg-[#121215]"
                   >
-                    {copiedBookmarklet ? <Check className="h-3.5 w-3.5 text-[#10B981]" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedBookmarklet ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{copiedBookmarklet ? 'Copied' : 'Copy Code'}</span>
                   </button>
                 </div>
@@ -1158,7 +1155,7 @@ export function AttendancePage({
               <ol className="list-decimal space-y-1.5 pl-4 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 <li>Drag <strong className="text-[#18181B] dark:text-[#F4F4F5]">Sync CampusGrid</strong> to your bookmarks bar.</li>
                 <li>Open TCS iON mION Semester Attendance view.</li>
-                <li>Click the bookmark to scrape all <code className="font-mono">div._tabCont</code> cards and import via <code className="font-mono">?tcs_sync=</code>.</li>
+                <li>Click the bookmark to scrape all <code>div._tabCont</code> cards and import via <code>?tcs_sync=</code>.</li>
               </ol>
             </div>
           ) : null}
@@ -1166,8 +1163,8 @@ export function AttendancePage({
           {syncMethod === 'extension' ? (
             <div className="space-y-3 text-xs text-[#71717A] dark:text-[#A1A1AA]">
               <ol className="list-decimal space-y-2 pl-4">
-                <li>Open <code className="font-mono text-[#18181B] dark:text-[#F4F4F5]">chrome://extensions</code> and enable Developer mode.</li>
-                <li>Click <strong className="text-[#18181B] dark:text-[#F4F4F5]">Load unpacked</strong> and select <code className="font-mono text-[#18181B] dark:text-[#F4F4F5]">/chrome-extension</code>.</li>
+                <li>Open <code className="text-[#18181B] dark:text-[#F4F4F5]">chrome://extensions</code> and enable Developer mode.</li>
+                <li>Click <strong className="text-[#18181B] dark:text-[#F4F4F5]">Load unpacked</strong> and select <code className="text-[#18181B] dark:text-[#F4F4F5]">/chrome-extension</code>.</li>
                 <li>Copy your Sync Token from Settings into the extension popup and click <strong className="text-[#18181B] dark:text-[#F4F4F5]">Sync to CampusGrid</strong> on TCS iON.</li>
               </ol>
               {onNavigateSettings ? (
@@ -1178,7 +1175,7 @@ export function AttendancePage({
                       setSyncModalOpen(false);
                       onNavigateSettings();
                     }}
-                    className="rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709]"
+                    className="rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-950"
                   >
                     Open Sync Token in Settings
                   </button>
@@ -1196,7 +1193,7 @@ export function AttendancePage({
                 <button
                   type="button"
                   onClick={() => setRawErp(SAMPLE_TCS_PASTE)}
-                  className="text-xs font-medium text-emerald-600 hover:underline dark:text-[#10B981]"
+                  className="text-xs font-medium text-[#18181B] hover:underline dark:text-[#F4F4F5]"
                 >
                   Load Sample Paste
                 </button>
@@ -1206,7 +1203,7 @@ export function AttendancePage({
                 value={rawErp}
                 onChange={(e) => setRawErp(e.target.value)}
                 placeholder="Paste TCS iON or ERP table text..."
-                className={inputCls + ' font-mono'}
+                className={inputCls}
               />
               <div className="obsidian-elevated max-h-44 overflow-auto">
                 {parsedPreview.length === 0 ? (
@@ -1216,23 +1213,23 @@ export function AttendancePage({
                 ) : (
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-[#E5E7EB] text-left font-mono text-[10px] uppercase text-[#71717A] dark:border-[#22262E]">
-                        <th className="px-3 py-1.5">Code</th>
-                        <th className="px-3 py-1.5">Course</th>
-                        <th className="px-3 py-1.5 text-right">Attended</th>
-                        <th className="px-3 py-1.5 text-right">Action</th>
+                      <tr className="border-b border-[#E5E7EB] text-left text-[11px] font-medium text-[#71717A] dark:border-white/[0.06]">
+                        <th className="px-3 py-2">Code</th>
+                        <th className="px-3 py-2">Course</th>
+                        <th className="px-3 py-2 text-right">Attended</th>
+                        <th className="px-3 py-2 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#22262E]">
+                    <tbody className="divide-y divide-[#E5E7EB] dark:divide-white/[0.06]">
                       {parsedPreview.map((row) => (
                         <tr key={row.id}>
-                          <td className="px-3 py-1.5 font-mono text-[11px]">{row.code}</td>
-                          <td className="px-3 py-1.5">{row.name}</td>
-                          <td className="tabular-nums px-3 py-1.5 text-right font-mono">
+                          <td className="px-3 py-2 text-[#71717A] dark:text-[#A1A1AA]">{row.code}</td>
+                          <td className="px-3 py-2 text-[#18181B] dark:text-[#F4F4F5]">{row.name}</td>
+                          <td className="tabular-nums px-3 py-2 text-right">
                             {row.attended_classes}/{row.total_classes}
                           </td>
-                          <td className="px-3 py-1.5 text-right font-mono text-[11px]">
-                            <span className={row.matchedSubjectId ? 'text-[#10B981]' : 'text-amber-400'}>
+                          <td className="px-3 py-2 text-right text-[11px]">
+                            <span className={row.matchedSubjectId ? 'text-emerald-400' : 'text-[#A1A1AA]'}>
                               {row.matchedSubjectId ? 'Update' : 'Create'}
                             </span>
                           </td>
@@ -1246,7 +1243,7 @@ export function AttendancePage({
                 <button
                   type="button"
                   onClick={() => setSyncModalOpen(false)}
-                  className="rounded-md border border-[#E5E7EB] px-3 py-1.5 text-xs dark:border-[#22262E]"
+                  className="rounded-full border border-[#E5E7EB] px-3.5 py-1.5 text-xs font-medium dark:border-white/[0.08]"
                 >
                   Cancel
                 </button>
@@ -1254,7 +1251,7 @@ export function AttendancePage({
                   type="button"
                   disabled={parsedPreview.length === 0 || syncing}
                   onClick={handleCommitSync}
-                  className="rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709] disabled:opacity-50"
+                  className="rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950"
                 >
                   {syncing ? 'Syncing...' : `Commit ${parsedPreview.length} Courses`}
                 </button>
@@ -1273,7 +1270,7 @@ export function AttendancePage({
         maxWidthClass="max-w-2xl"
       >
         <div className="space-y-4">
-          <div className="obsidian-elevated flex items-center justify-between gap-3 p-3">
+          <div className="obsidian-elevated flex items-center justify-between gap-3 p-3.5">
             <div>
               <p className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                 Auto-Mark Scheduled Classes as Present
@@ -1287,10 +1284,10 @@ export function AttendancePage({
               role="switch"
               aria-checked={Boolean(userSettings?.auto_mark_present)}
               onClick={() => onToggleAutoMark?.(!userSettings?.auto_mark_present)}
-              className={`ui-transition shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium ${
+              className={`ui-transition shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium ${
                 userSettings?.auto_mark_present
-                  ? 'border-[#10B981] bg-[#10B981] text-[#070709] font-semibold'
-                  : 'border-[#E5E7EB] text-[#71717A] dark:border-[#22262E] dark:text-[#A1A1AA]'
+                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                  : 'border-[#E5E7EB] text-[#71717A] dark:border-white/[0.08] dark:text-[#A1A1AA]'
               }`}
             >
               {userSettings?.auto_mark_present ? 'Enabled' : 'Disabled'}
@@ -1316,19 +1313,19 @@ export function AttendancePage({
                 </option>
               ))}
             </select>
-            <input type="time" value={slotStart} onChange={(e) => setSlotStart(e.target.value)} className={inputCls + ' font-mono'} />
-            <input type="time" value={slotEnd} onChange={(e) => setSlotEnd(e.target.value)} className={inputCls + ' font-mono'} />
+            <input type="time" value={slotStart} onChange={(e) => setSlotStart(e.target.value)} className={inputCls + ' tabular-nums'} />
+            <input type="time" value={slotEnd} onChange={(e) => setSlotEnd(e.target.value)} className={inputCls + ' tabular-nums'} />
             <button
               type="submit"
               disabled={savingSlot || subjects.length === 0}
-              className="rounded-md bg-[#10B981] px-2.5 py-1.5 text-xs font-semibold text-[#070709] disabled:opacity-50"
+              className="rounded-full bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950"
             >
               + Add
             </button>
           </form>
-          {slotError ? <p className="text-xs text-red-400">{slotError}</p> : null}
+          {slotError ? <p className="text-xs text-rose-400">{slotError}</p> : null}
 
-          <div className="max-h-60 divide-y divide-[#E5E7EB] overflow-y-auto rounded-md border border-[#E5E7EB] dark:divide-[#22262E] dark:border-[#22262E]">
+          <div className="max-h-60 divide-y divide-[#E5E7EB] overflow-y-auto rounded-xl border border-[#E5E7EB] dark:divide-white/[0.06] dark:border-white/[0.06]">
             {schedule.length === 0 ? (
               <p className="p-4 text-center text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 No timetable slots configured yet.
@@ -1338,18 +1335,18 @@ export function AttendancePage({
                 const sub = subjectById.get(slot.subject_id);
                 const dayLabel = DAYS_OF_WEEK.find((d) => d.id === Number(slot.day_of_week))?.label || '';
                 return (
-                  <div key={slot.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
-                    <div className="flex items-center gap-2 font-mono text-[11px]">
-                      <Clock className="h-3 w-3 text-[#71717A]" strokeWidth={1.5} />
+                  <div key={slot.id} className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                    <div className="flex items-center gap-2 text-xs">
+                      <Clock className="h-3.5 w-3.5 text-[#71717A]" strokeWidth={1.5} />
                       <span className="w-20 text-[#71717A] dark:text-[#A1A1AA]">{dayLabel}</span>
                       <span className="tabular-nums">{formatTimeRange(slot.start_time, slot.end_time)}</span>
-                      <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">{sub?.code || 'COURSE'}</span>
+                      <span className="font-medium text-[#18181B] dark:text-[#F4F4F5]">{sub?.code || 'COURSE'}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => onDeleteScheduleSlot(slot.id)}
                       aria-label="Delete slot"
-                      className="text-[#71717A] hover:text-red-500"
+                      className="text-[#71717A] hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                     </button>

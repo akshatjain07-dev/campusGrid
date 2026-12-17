@@ -65,15 +65,14 @@ export function AuthForm({ onAuthenticated, onUseDemo }) {
   if (!isSupabaseConfigured) {
     return (
       <div className="space-y-3 text-sm">
-        <div className="flex items-start gap-2.5 rounded-md border border-[#E5E7EB] bg-zinc-50 p-3 dark:border-[#22262E] dark:bg-[#09090B]">
-          <Database className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#E5E7EB] bg-zinc-50 p-3 dark:border-white/[0.06] dark:bg-[#18181B]">
+          <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#A1A1AA]" strokeWidth={1.5} />
           <div className="space-y-1">
             <p className="font-medium text-[#18181B] dark:text-[#F4F4F5]">
               Running in Local Demo Mode
             </p>
             <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-              Supabase environment variables (<code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
-              <code className="font-mono">VITE_SUPABASE_ANON_KEY</code>) are not configured. Data is persisted locally in browser storage.
+              Supabase environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) are not configured. Data is persisted locally in browser storage.
             </p>
           </div>
         </div>
@@ -81,7 +80,7 @@ export function AuthForm({ onAuthenticated, onUseDemo }) {
           <button
             type="button"
             onClick={onUseDemo}
-            className="ui-transition w-full rounded-md bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-500"
+            className="ui-transition w-full rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
           >
             Continue in Demo Mode
           </button>
@@ -180,7 +179,7 @@ export function AuthForm({ onAuthenticated, onUseDemo }) {
         <button
           type="submit"
           disabled={loading}
-          className="ui-transition flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+          className="ui-transition flex w-full items-center justify-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
         >
           {mode === 'signin' ? (
             <>
@@ -197,18 +196,18 @@ export function AuthForm({ onAuthenticated, onUseDemo }) {
       </form>
 
       <div className="relative flex items-center py-1">
-        <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#22262E]" />
-        <span className="mx-2 text-[11px] uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+        <div className="flex-grow border-t border-[#E5E7EB] dark:border-white/[0.06]" />
+        <span className="mx-2 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
           or
         </span>
-        <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#22262E]" />
+        <div className="flex-grow border-t border-[#E5E7EB] dark:border-white/[0.06]" />
       </div>
 
       <button
         type="button"
         disabled={loading}
         onClick={handleGoogleSignIn}
-        className="ui-transition flex w-full items-center justify-center gap-2 rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-medium text-[#18181B] hover:bg-zinc-50 dark:border-[#22262E] dark:bg-[#09090B] dark:text-[#F4F4F5] dark:hover:bg-zinc-900"
+        className="ui-transition flex w-full items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#18181B] hover:bg-zinc-50 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:border-white/15"
       >
         <span>Continue with Google OAuth</span>
       </button>
@@ -217,7 +216,7 @@ export function AuthForm({ onAuthenticated, onUseDemo }) {
         <button
           type="button"
           onClick={onUseDemo}
-          className="ui-transition w-full rounded-md border border-dashed border-[#E5E7EB] px-3 py-1.5 text-xs text-[#71717A] hover:border-zinc-400 hover:text-[#18181B] dark:border-[#22262E] dark:text-[#A1A1AA] dark:hover:border-zinc-600 dark:hover:text-[#F4F4F5]"
+          className="ui-transition w-full rounded-full border border-dashed border-[#E5E7EB] px-4 py-1.5 text-xs text-[#71717A] hover:border-zinc-400 hover:text-[#18181B] dark:border-white/[0.08] dark:text-[#A1A1AA] dark:hover:border-white/20 dark:hover:text-[#F4F4F5]"
         >
           Explore Local Demo Mode
         </button>

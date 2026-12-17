@@ -151,16 +151,16 @@ export function DeadlinesPage({
   }
 
   const inputCls =
-    'w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#18181B] outline-none focus:border-[#10B981] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]';
+    'w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#18181B] outline-none focus:border-zinc-500 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:focus:border-zinc-400';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-balance text-base font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
+        <h1 className="text-balance text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
           Deadlines &amp; Alerts
         </h1>
-        <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-          Smart-sorted task queue with 48h amber and &lt; 24h red urgency alerts.
+        <p className="mt-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+          Smart-sorted task queue with 48h amber and &lt; 24h rose urgency alerts
         </p>
       </div>
 
@@ -168,15 +168,15 @@ export function DeadlinesPage({
       {!bannerDismissed && urgentDeadlines.length > 0 ? (
         <div
           role="alert"
-          className={`flex items-start justify-between gap-3 rounded-lg border p-3 text-xs ${
+          className={`flex items-start justify-between gap-3 rounded-2xl border p-4 text-xs ${
             urgentDeadlines.some(
               (d) => d.meta.urgency === 'overdue' || d.meta.urgency === 'critical'
             )
-              ? 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400'
-              : 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-400'
+              ? 'border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-400'
+              : 'border-amber-500/20 bg-amber-500/10 text-amber-800 dark:text-amber-400'
           }`}
         >
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
             <div>
               <p className="font-semibold">
@@ -192,7 +192,7 @@ export function DeadlinesPage({
             type="button"
             onClick={() => setBannerDismissed(true)}
             aria-label="Dismiss urgent banner"
-            className="rounded p-0.5 hover:bg-black/10 dark:hover:bg-white/10"
+            className="rounded-lg p-1 hover:bg-black/10 dark:hover:bg-white/10"
           >
             <X className="h-3.5 w-3.5" strokeWidth={1.5} />
           </button>
@@ -200,8 +200,8 @@ export function DeadlinesPage({
       ) : null}
 
       {/* Single-Row Inline Quick-Add Bar (Stacked cleanly on mobile) */}
-      <form onSubmit={handleQuickAdd} className="obsidian-card p-3">
-        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+      <form onSubmit={handleQuickAdd} className="obsidian-card p-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
           <input
             type="text"
             required
@@ -209,7 +209,7 @@ export function DeadlinesPage({
             onChange={(e) => setQuickTitle(e.target.value)}
             placeholder="Add assignment or lab file..."
             aria-label="Deadline title"
-            className="w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 py-2 text-xs text-[#18181B] outline-none focus:border-[#10B981] sm:min-w-[200px] sm:flex-1 sm:py-1.5 dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]"
+            className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#18181B] outline-none focus:border-zinc-500 sm:min-w-[200px] sm:flex-1 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:focus:border-zinc-400"
           />
 
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
@@ -222,10 +222,10 @@ export function DeadlinesPage({
                 key={chip.key}
                 type="button"
                 onClick={() => applyQuickDate(chip.key, chip.days)}
-                className={`ui-transition min-h-[36px] shrink-0 rounded border px-2.5 py-1 font-mono text-[11px] sm:min-h-0 ${
+                className={`ui-transition min-h-[36px] shrink-0 rounded-full border px-3 py-1 text-[11px] font-medium sm:min-h-0 ${
                   quickPresetKey === chip.key
-                    ? 'border-[#10B981] bg-[#10B981]/10 text-emerald-700 dark:text-[#10B981]'
-                    : 'border-[#E5E7EB] text-[#71717A] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#A1A1AA]'
+                    ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'border-[#E5E7EB] text-[#71717A] dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#A1A1AA]'
                 }`}
               >
                 {chip.label}
@@ -242,14 +242,14 @@ export function DeadlinesPage({
               setQuickPresetKey('custom');
               setQuickDue(e.target.value);
             }}
-            className="tabular-nums w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 py-2 font-mono text-[11px] text-[#18181B] outline-none focus:border-[#10B981] sm:w-auto sm:py-1.5 dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]"
+            className="tabular-nums w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#18181B] outline-none focus:border-zinc-500 sm:w-auto dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5]"
           />
 
           <select
             aria-label="Select Subject"
             value={quickSubjectId}
             onChange={(e) => setQuickSubjectId(e.target.value)}
-            className="w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 py-2 text-xs text-[#18181B] outline-none focus:border-[#10B981] sm:w-auto sm:py-1.5 dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]"
+            className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#18181B] outline-none focus:border-zinc-500 sm:w-auto dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5]"
           >
             <option value="">Select Subject</option>
             {subjects.map((s) => (
@@ -262,7 +262,7 @@ export function DeadlinesPage({
           <button
             type="submit"
             disabled={addingQuick}
-            className="ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1 rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709] hover:bg-emerald-400 disabled:opacity-50 sm:min-h-0 sm:w-auto"
+            className="ui-transition inline-flex min-h-[40px] w-full items-center justify-center gap-1 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 sm:min-h-0 sm:w-auto dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>{addingQuick ? 'Adding...' : 'Add'}</span>
@@ -271,20 +271,20 @@ export function DeadlinesPage({
       </form>
 
       {/* Filter Pills with Live Counts */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         {['All', 'Pending', 'Urgent', 'Completed'].map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setFilter(tab)}
-            className={`ui-transition inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${
+            className={`ui-transition inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
               filter === tab
-                ? 'border-[#10B981] bg-[#10B981] font-semibold text-[#070709]'
-                : 'border-[#E5E7EB] bg-white text-[#71717A] hover:text-[#18181B] dark:border-[#22262E] dark:bg-[#101013] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+                ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                : 'border-[#E5E7EB] bg-white text-[#71717A] hover:text-[#18181B] dark:border-white/[0.06] dark:bg-[#121215] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
             }`}
           >
             <span>{tab}</span>
-            <span className="tabular-nums font-mono text-[10px] opacity-80">
+            <span className="tabular-nums text-[11px] opacity-80">
               {counts[tab]}
             </span>
           </button>
@@ -292,9 +292,9 @@ export function DeadlinesPage({
       </div>
 
       {/* Smart-Sorted Task List */}
-      <div className="obsidian-card divide-y divide-[#E5E7EB] dark:divide-[#22262E]">
+      <div className="obsidian-card divide-y divide-[#E5E7EB] dark:divide-white/[0.06]">
         {visible.length === 0 ? (
-          <p className="p-6 text-center text-xs text-[#71717A] dark:text-[#A1A1AA]">
+          <p className="p-8 text-center text-xs text-[#71717A] dark:text-[#A1A1AA]">
             No deadlines match this filter.
           </p>
         ) : (
@@ -302,18 +302,18 @@ export function DeadlinesPage({
             const isDone = item.status === 'Completed';
             const badgeStyle =
               item.meta.urgency === 'completed'
-                ? 'bg-[#10B981]/10 text-emerald-700 dark:text-[#10B981]'
+                ? 'bg-zinc-100 text-[#71717A] dark:bg-[#18181B] dark:text-[#A1A1AA]'
                 : item.meta.urgency === 'overdue' || item.meta.urgency === 'critical'
-                  ? 'bg-red-500/10 text-red-600 dark:text-red-400'
+                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
                   : item.meta.urgency === 'warning'
                     ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                    : 'bg-zinc-100 text-[#71717A] dark:bg-[#16161B] dark:text-[#A1A1AA]';
+                    : 'bg-zinc-100 text-[#71717A] dark:bg-[#18181B] dark:text-[#A1A1AA]';
 
             return (
               <div
                 key={item.id}
-                className={`ui-transition flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-[#16161B]/60 ${
-                  isDone ? 'opacity-60' : ''
+                className={`ui-transition flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-zinc-50 dark:hover:bg-white/[0.02] ${
+                  isDone ? 'opacity-55' : ''
                 }`}
               >
                 <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -321,10 +321,10 @@ export function DeadlinesPage({
                     type="button"
                     onClick={() => toggleStatus(item)}
                     aria-label={isDone ? 'Mark pending' : 'Mark completed'}
-                    className={`ui-transition mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                    className={`ui-transition mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${
                       isDone
-                        ? 'border-[#10B981] bg-[#10B981] text-[#070709]'
-                        : 'border-[#D4D4D8] hover:border-[#10B981] dark:border-[#3F3F46]'
+                        ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                        : 'border-[#D4D4D8] hover:border-zinc-500 dark:border-zinc-600'
                     }`}
                   >
                     {isDone ? <Check className="h-3 w-3" strokeWidth={2} /> : null}
@@ -333,7 +333,7 @@ export function DeadlinesPage({
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`text-xs font-medium ${
+                        className={`text-sm font-medium ${
                           isDone
                             ? 'text-[#71717A] line-through dark:text-[#A1A1AA]'
                             : 'text-[#18181B] dark:text-[#F4F4F5]'
@@ -342,15 +342,15 @@ export function DeadlinesPage({
                         {item.title}
                       </span>
                       {item.subject ? (
-                        <span className="obsidian-elevated px-1.5 py-0.5 font-mono text-[10px]">
+                        <span className="obsidian-elevated px-2 py-0.5 text-[11px] font-medium">
                           {item.subject.code}
                         </span>
                       ) : null}
-                      <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                      <span className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                         {item.type} · {item.priority}
                       </span>
                     </div>
-                    <p className="tabular-nums mt-0.5 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                    <p className="tabular-nums mt-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                       Due {formatShortDate(item.due_date)}
                     </p>
                   </div>
@@ -358,7 +358,7 @@ export function DeadlinesPage({
 
                 <div className="flex items-center gap-2">
                   <span
-                    className={`tabular-nums rounded px-2 py-0.5 font-mono text-[11px] font-medium ${badgeStyle}`}
+                    className={`tabular-nums rounded-full px-2.5 py-0.5 text-[11px] font-medium ${badgeStyle}`}
                   >
                     {item.meta.label}
                   </span>
@@ -366,7 +366,7 @@ export function DeadlinesPage({
                     type="button"
                     onClick={() => openEdit(item)}
                     aria-label="Edit deadline"
-                    className="rounded p-1 text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                    className="rounded-lg p-1.5 text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                   >
                     <Edit3 className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </button>
@@ -374,7 +374,7 @@ export function DeadlinesPage({
                     type="button"
                     onClick={() => onDeleteDeadline(item.id)}
                     aria-label="Delete deadline"
-                    className="rounded p-1 text-[#71717A] hover:text-red-500"
+                    className="rounded-lg p-1.5 text-[#71717A] hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </button>
@@ -394,7 +394,7 @@ export function DeadlinesPage({
       >
         <form onSubmit={handleSave} className="space-y-3">
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+            <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
               Title
             </label>
             <input
@@ -408,7 +408,7 @@ export function DeadlinesPage({
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+              <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 Course
               </label>
               <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className={inputCls}>
@@ -421,7 +421,7 @@ export function DeadlinesPage({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+              <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 Category
               </label>
               <select value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
@@ -435,7 +435,7 @@ export function DeadlinesPage({
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+              <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 Due Date &amp; Time
               </label>
               <input
@@ -443,11 +443,11 @@ export function DeadlinesPage({
                 required
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className={`${inputCls} tabular-nums font-mono`}
+                className={`${inputCls} tabular-nums`}
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+              <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 Priority
               </label>
               <select value={priority} onChange={(e) => setPriority(e.target.value)} className={inputCls}>
@@ -461,14 +461,14 @@ export function DeadlinesPage({
             <button
               type="button"
               onClick={() => setEditOpen(false)}
-              className="rounded-md border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#71717A] dark:border-[#22262E] dark:text-[#A1A1AA]"
+              className="rounded-full border border-[#E5E7EB] px-3.5 py-1.5 text-xs font-medium text-[#71717A] dark:border-white/[0.08] dark:text-[#A1A1AA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709] hover:bg-emerald-400 disabled:opacity-50"
+              className="rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
             >
               {saving ? 'Saving...' : 'Save Deadline'}
             </button>

@@ -195,18 +195,18 @@ export function SchemePage({
     : null;
 
   const inputCls =
-    'w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#18181B] outline-none focus:border-[#10B981] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]';
+    'w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#18181B] outline-none focus:border-zinc-500 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:focus:border-zinc-400';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-balance text-base font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
+          <h1 className="text-balance text-lg font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             Syllabus
           </h1>
-          <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
-            Enrolled subjects and unit progress tracker.
+          <p className="mt-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+            Enrolled subjects and unit progress tracker
           </p>
         </div>
 
@@ -216,7 +216,7 @@ export function SchemePage({
             setSchemeSearch('');
             setAddModalOpen(true);
           }}
-          className="ui-transition inline-flex items-center gap-1.5 rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709] hover:bg-emerald-400"
+          className="ui-transition inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
         >
           <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
           <span>Add Subject</span>
@@ -224,9 +224,9 @@ export function SchemePage({
       </div>
 
       {statusMessage ? (
-        <div className="obsidian-card flex items-center justify-between gap-2 border-[#10B981]/40 px-3 py-2 text-xs text-emerald-700 dark:text-[#10B981]">
+        <div className="obsidian-card flex items-center justify-between gap-2 px-4 py-2.5 text-xs text-[#18181B] dark:text-[#F4F4F5]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             <span>{statusMessage}</span>
           </div>
           <button
@@ -241,56 +241,56 @@ export function SchemePage({
       ) : null}
 
       {/* 4-Card Summary Strip */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="obsidian-card p-3.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+        <div className="obsidian-card p-5">
+          <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
             Enrolled Credits
           </p>
-          <p className="tabular-nums mt-1 font-mono text-xl font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             {totalCredits}
           </p>
         </div>
-        <div className="obsidian-card p-3.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+        <div className="obsidian-card p-5">
+          <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
             Syllabus Completed
           </p>
-          <p className="tabular-nums mt-1 font-mono text-xl font-semibold text-[#10B981]">
+          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             {overallPct}%
           </p>
         </div>
-        <div className="obsidian-card p-3.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+        <div className="obsidian-card p-5">
+          <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
             Enrolled Subjects
           </p>
-          <p className="tabular-nums mt-1 font-mono text-xl font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             {enrolledItems.length}
           </p>
         </div>
-        <div className="obsidian-card p-3.5">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+        <div className="obsidian-card p-5">
+          <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
             Active Scheme Cycle
           </p>
-          <p className="mt-1 truncate font-mono text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+          <p className="mt-2 truncate text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
             {activeCycleLabel}
           </p>
         </div>
       </div>
 
       {/* Master-Detail 2-Column Layout (Drill-down on < 768px) */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
         {/* Left Column: Enrolled Subjects Only */}
         <section
           className={`obsidian-card flex-col overflow-hidden md:col-span-5 md:flex ${
             mobileView === 'list' ? 'flex' : 'hidden'
           }`}
         >
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-3.5 py-2.5 dark:border-[#22262E]">
-            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5 dark:border-white/[0.06]">
+            <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
               Enrolled Subjects ({enrolledItems.length})
             </h2>
           </div>
 
-          <div className="divide-y divide-[#E5E7EB] overflow-y-auto md:max-h-[540px] dark:divide-[#22262E]">
+          <div className="divide-y divide-[#E5E7EB] overflow-y-auto md:max-h-[540px] dark:divide-white/[0.06]">
             {enrolledItems.length === 0 ? (
               <div className="p-6 text-center">
                 <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
@@ -299,7 +299,7 @@ export function SchemePage({
                 <button
                   type="button"
                   onClick={() => setAddModalOpen(true)}
-                  className="mt-3 inline-flex items-center gap-1 rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709]"
+                  className="mt-3 inline-flex items-center gap-1 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-950"
                 >
                   <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                   <span>Add Subject</span>
@@ -316,10 +316,10 @@ export function SchemePage({
                 return (
                   <div
                     key={item.subject.id}
-                    className={`ui-transition flex items-start justify-between gap-2 px-3.5 py-3 md:py-2.5 ${
+                    className={`ui-transition flex items-start justify-between gap-2 px-5 py-3.5 md:py-3 ${
                       isSelected
-                        ? 'bg-[#10B981]/10'
-                        : 'hover:bg-zinc-50 dark:hover:bg-[#16161B]'
+                        ? 'bg-zinc-100 dark:bg-white/[0.06]'
+                        : 'hover:bg-zinc-50 dark:hover:bg-white/[0.03]'
                     }`}
                   >
                     <button
@@ -331,21 +331,24 @@ export function SchemePage({
                       className="min-w-0 flex-1 text-left"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                        <span className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                           {item.code}
                         </span>
-                        <span className="tabular-nums font-mono text-[10px] text-[#71717A] dark:text-[#A1A1AA]">
+                        <span className="tabular-nums text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                           {item.type}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                      <p className="mt-1 truncate text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
                         {item.name}
                       </p>
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <div className="h-1 flex-1 overflow-hidden rounded-sm bg-zinc-200 dark:bg-[#16161B]">
-                          <div className="h-full bg-[#10B981]" style={{ width: `${pct}%` }} />
+                      <div className="mt-2 flex items-center gap-2.5">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-white/[0.06]">
+                          <div
+                            className="h-full rounded-full bg-zinc-800/85 dark:bg-zinc-200/85"
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
-                        <span className="tabular-nums font-mono text-[10px] text-[#71717A]">
+                        <span className="tabular-nums text-[11px] text-[#71717A]">
                           {units.length > 0 ? `${done}/${units.length}` : 'Custom'}
                         </span>
                       </div>
@@ -357,14 +360,14 @@ export function SchemePage({
                           <button
                             type="button"
                             onClick={() => handleRemoveSubject(item)}
-                            className="rounded bg-red-500 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white"
+                            className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-medium text-white"
                           >
                             Remove
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmRemoveId('')}
-                            className="rounded border border-[#E5E7EB] p-0.5 text-[#71717A] dark:border-[#22262E]"
+                            className="rounded-lg border border-[#E5E7EB] p-1 text-[#71717A] dark:border-white/[0.08]"
                             aria-label="Cancel removal"
                           >
                             <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
@@ -376,7 +379,7 @@ export function SchemePage({
                           onClick={() => setConfirmRemoveId(item.subject.id)}
                           aria-label={`Remove ${item.code}`}
                           title="Remove subject"
-                          className="rounded p-1 text-[#71717A] hover:bg-red-500/10 hover:text-red-500"
+                          className="rounded-lg p-1.5 text-[#71717A] hover:bg-rose-500/10 hover:text-rose-400"
                         >
                           <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                         </button>
@@ -391,16 +394,16 @@ export function SchemePage({
 
         {/* Right Column: Active Subject Syllabus Detail */}
         <section
-          className={`obsidian-card p-4 md:col-span-7 md:block ${
+          className={`obsidian-card p-5 sm:p-6 md:col-span-7 md:block ${
             mobileView === 'detail' ? 'block' : 'hidden'
           }`}
         >
           {/* Mobile sticky back button */}
-          <div className="sticky top-12 z-10 -mx-4 -mt-4 mb-3 border-b border-[#E5E7EB] bg-white/95 px-4 py-2.5 backdrop-blur md:hidden dark:border-[#22262E] dark:bg-[#101013]/95">
+          <div className="sticky top-14 z-10 -mx-5 -mt-5 mb-4 border-b border-[#E5E7EB] bg-white/95 px-5 py-3 backdrop-blur md:hidden dark:border-white/[0.06] dark:bg-[#121215]/95">
             <button
               type="button"
               onClick={() => setMobileView('list')}
-              className="ui-transition inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs font-medium text-[#10B981]"
+              className="ui-transition inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]"
             >
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>Back to Courses</span>
@@ -412,39 +415,42 @@ export function SchemePage({
             </p>
           ) : (
             <div className="space-y-4">
-              <div className="border-b border-[#E5E7EB] pb-3 dark:border-[#22262E]">
+              <div className="border-b border-[#E5E7EB] pb-4 dark:border-white/[0.06]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="obsidian-elevated px-2 py-0.5 font-mono text-xs font-semibold text-[#10B981]">
+                    <span className="obsidian-elevated px-2.5 py-0.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]">
                       {activeItem.code}
                     </span>
-                    <span className="font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                    <span className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                       {activeItem.type}
                     </span>
                   </div>
-                  <span className="tabular-nums font-mono text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                  <span className="tabular-nums text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                     {activeUnits.length > 0
                       ? `${activeDoneCount}/${activeUnits.length} (${activePct}%)`
                       : 'No unit checklist'}
                   </span>
                 </div>
 
-                <h2 className="mt-2 text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                <h2 className="mt-2.5 text-base font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                   {activeItem.name}
                 </h2>
 
                 {activeScheme && !activeItem.isNonCredit ? (
-                  <p className="mt-1 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                  <p className="mt-1 tabular-nums text-xs text-[#71717A] dark:text-[#A1A1AA]">
                     {activeItem.iaMax} IA ({activeScheme.components.slice(0, 3).map((c) => `${c.key} ${c.max}`).join(', ')}) | {activeItem.eteMax} ETE
                   </p>
                 ) : (
-                  <p className="mt-1 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                  <p className="mt-1 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                     Non-Credit Course
                   </p>
                 )}
 
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-sm bg-zinc-200 dark:bg-[#16161B]">
-                  <div className="h-full bg-[#10B981] ui-transition" style={{ width: `${activePct}%` }} />
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/[0.06]">
+                  <div
+                    className="h-full rounded-full bg-zinc-800/85 ui-transition dark:bg-zinc-200/85"
+                    style={{ width: `${activePct}%` }}
+                  />
                 </div>
               </div>
 
@@ -453,7 +459,7 @@ export function SchemePage({
                   This custom subject does not have pre-loaded PIET scheme units.
                 </p>
               ) : (
-                <div className="max-h-[400px] space-y-2 overflow-y-auto pr-1">
+                <div className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
                   {activeUnits.map((unit) => {
                     const checked = Boolean(checkedUnits[`${activeItem.code}:${unit.id}`]);
                     return (
@@ -461,17 +467,17 @@ export function SchemePage({
                         key={unit.id}
                         type="button"
                         onClick={() => onToggleUnit?.(activeItem.code, unit.id)}
-                        className={`ui-transition flex w-full items-start gap-2.5 rounded-md border p-3 text-left ${
+                        className={`ui-transition flex w-full items-start gap-3 rounded-xl border p-3.5 text-left ${
                           checked
-                            ? 'border-[#10B981]/40 bg-[#10B981]/5'
-                            : 'border-[#E5E7EB] bg-[#FAFAFA] hover:border-zinc-400 dark:border-[#22262E] dark:bg-[#16161B] dark:hover:border-zinc-600'
+                            ? 'border-[#E5E7EB] bg-zinc-50/70 dark:border-white/[0.06] dark:bg-[#18181B]/60'
+                            : 'border-[#E5E7EB] bg-[#FAFAFA] hover:border-zinc-400 dark:border-white/[0.06] dark:bg-[#18181B] dark:hover:border-white/[0.14]'
                         }`}
                       >
                         <span
-                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${
                             checked
-                              ? 'border-[#10B981] bg-[#10B981] text-[#070709]'
-                              : 'border-[#D4D4D8] dark:border-[#3F3F46]'
+                              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                              : 'border-[#D4D4D8] dark:border-zinc-600'
                           }`}
                         >
                           {checked ? <Check className="h-3 w-3" strokeWidth={2.25} /> : null}
@@ -486,7 +492,7 @@ export function SchemePage({
                           >
                             {unit.title}
                           </span>
-                          <p className="mt-0.5 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                          <p className="mt-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                             {unit.topics}
                           </p>
                         </div>
@@ -509,13 +515,13 @@ export function SchemePage({
         maxWidthClass="max-w-xl"
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-1 rounded-md border border-[#E5E7EB] p-0.5 dark:border-[#22262E]">
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#E5E7EB] bg-zinc-100 p-1 dark:border-white/[0.06] dark:bg-[#18181B]">
             <button
               type="button"
               onClick={() => setAddTab('scheme')}
-              className={`rounded py-1.5 text-xs font-medium ${
+              className={`rounded-lg py-1.5 text-xs font-medium ${
                 addTab === 'scheme'
-                  ? 'bg-[#10B981] font-semibold text-[#070709]'
+                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
                   : 'text-[#71717A] dark:text-[#A1A1AA]'
               }`}
             >
@@ -524,9 +530,9 @@ export function SchemePage({
             <button
               type="button"
               onClick={() => setAddTab('custom')}
-              className={`rounded py-1.5 text-xs font-medium ${
+              className={`rounded-lg py-1.5 text-xs font-medium ${
                 addTab === 'custom'
-                  ? 'bg-[#10B981] font-semibold text-[#070709]'
+                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
                   : 'text-[#71717A] dark:text-[#A1A1AA]'
               }`}
             >
@@ -544,9 +550,9 @@ export function SchemePage({
                     type="button"
                     disabled={Boolean(loadingPresetKey)}
                     onClick={() => handleApplyPreset(key)}
-                    className="ui-transition inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-[#FAFAFA] px-2 py-1 font-mono text-[10px] text-[#18181B] hover:border-[#10B981] dark:border-[#22262E] dark:bg-[#16161B] dark:text-[#F4F4F5]"
+                    className="ui-transition inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-3 py-1 text-[11px] font-medium text-[#18181B] hover:bg-zinc-100 dark:border-white/[0.08] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-white/[0.08]"
                   >
-                    <Download className="h-3 w-3 text-[#10B981]" strokeWidth={1.5} />
+                    <Download className="h-3 w-3 text-[#71717A] dark:text-[#A1A1AA]" strokeWidth={1.5} />
                     <span>{loadingPresetKey === key ? 'Loading...' : preset.label}</span>
                   </button>
                 ))}
@@ -560,7 +566,7 @@ export function SchemePage({
                 className={inputCls}
               />
 
-              <div className="max-h-64 divide-y divide-[#E5E7EB] overflow-y-auto rounded-md border border-[#E5E7EB] dark:divide-[#22262E] dark:border-[#22262E]">
+              <div className="max-h-64 divide-y divide-[#E5E7EB] overflow-y-auto rounded-xl border border-[#E5E7EB] dark:divide-white/[0.06] dark:border-white/[0.06]">
                 {unenrolledSchemeCourses.length === 0 ? (
                   <p className="p-4 text-center text-xs text-[#71717A]">
                     All matching PIET scheme courses are already enrolled.
@@ -569,14 +575,14 @@ export function SchemePage({
                   unenrolledSchemeCourses.map((c) => (
                     <div
                       key={c.code}
-                      className="flex items-center justify-between gap-2 px-3 py-2"
+                      className="flex items-center justify-between gap-2 px-3.5 py-2.5"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[11px] font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                          <span className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                             {c.code}
                           </span>
-                          <span className="font-mono text-[10px] text-[#71717A]">{c.type}</span>
+                          <span className="text-[11px] text-[#71717A]">{c.type}</span>
                         </div>
                         <p className="truncate text-xs text-[#71717A] dark:text-[#A1A1AA]">
                           {c.name}
@@ -586,7 +592,7 @@ export function SchemePage({
                         type="button"
                         disabled={addingSubject}
                         onClick={() => handleAddSchemeCourse(c)}
-                        className="shrink-0 rounded bg-[#10B981] px-2.5 py-1 text-xs font-semibold text-[#070709] hover:bg-emerald-400 disabled:opacity-50"
+                        className="shrink-0 rounded-full bg-zinc-900 px-3 py-1 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                       >
                         Add
                       </button>
@@ -599,7 +605,7 @@ export function SchemePage({
             <form onSubmit={handleCreateCustom} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+                  <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                     Course Code
                   </label>
                   <input
@@ -608,11 +614,11 @@ export function SchemePage({
                     value={customCode}
                     onChange={(e) => setCustomCode(e.target.value)}
                     placeholder="CS301"
-                    className={inputCls + ' font-mono uppercase'}
+                    className={inputCls + ' uppercase'}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+                  <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                     Type
                   </label>
                   <select
@@ -627,7 +633,7 @@ export function SchemePage({
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+                <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                   Course Name
                 </label>
                 <input
@@ -641,7 +647,7 @@ export function SchemePage({
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
+                <label className="mb-1 block text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                   Credits (for SGPA weighting)
                 </label>
                 <input
@@ -651,7 +657,7 @@ export function SchemePage({
                   step="0.5"
                   value={customCredits}
                   onChange={(e) => setCustomCredits(e.target.value)}
-                  className={inputCls + ' tabular-nums font-mono'}
+                  className={inputCls + ' tabular-nums'}
                 />
               </div>
 
@@ -659,14 +665,14 @@ export function SchemePage({
                 <button
                   type="button"
                   onClick={() => setAddModalOpen(false)}
-                  className="rounded-md border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#71717A] dark:border-[#22262E]"
+                  className="rounded-full border border-[#E5E7EB] px-3.5 py-1.5 text-xs font-medium text-[#71717A] dark:border-white/[0.08]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addingSubject}
-                  className="rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#070709] hover:bg-emerald-400 disabled:opacity-50"
+                  className="rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                 >
                   {addingSubject ? 'Saving...' : 'Create Subject'}
                 </button>

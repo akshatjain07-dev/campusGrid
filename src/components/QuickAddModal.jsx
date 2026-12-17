@@ -133,7 +133,7 @@ export function QuickAddModal({
   }
 
   const inputCls =
-    'w-full rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#18181B] outline-none focus:border-emerald-600 dark:border-[#22262E] dark:bg-[#09090B] dark:text-[#F4F4F5] dark:focus:border-emerald-500';
+    'w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#18181B] outline-none focus:border-zinc-400 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:focus:border-white/20';
   const labelCls = 'mb-1 block text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]';
 
   return (
@@ -144,7 +144,7 @@ export function QuickAddModal({
       subtitle="Log an academic record directly to your workspace."
       maxWidthClass="max-w-md"
     >
-      <div className="mb-3 grid grid-cols-4 gap-1 rounded-md border border-[#E5E7EB] p-0.5 dark:border-[#22262E]">
+      <div className="mb-3.5 grid grid-cols-4 gap-1 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-1 dark:border-white/[0.06] dark:bg-[#18181B]">
         {[
           { id: 'deadline', label: 'Deadline' },
           { id: 'study', label: 'Study' },
@@ -158,9 +158,9 @@ export function QuickAddModal({
               setKind(tab.id);
               setError('');
             }}
-            className={`ui-transition rounded px-2 py-1 text-[11px] font-medium ${
+            className={`ui-transition rounded-lg px-2 py-1.5 text-[11px] font-medium ${
               kind === tab.id
-                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
                 : 'text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
             }`}
           >
@@ -170,7 +170,7 @@ export function QuickAddModal({
       </div>
 
       {error ? (
-        <p className="mb-3 rounded border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs text-red-600 dark:text-red-400">
+        <p className="mb-3 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-500 dark:text-rose-400">
           {error}
         </p>
       ) : null}
@@ -396,18 +396,18 @@ export function QuickAddModal({
           </>
         ) : null}
 
-        <div className="flex justify-end gap-2 pt-1">
+        <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="ui-transition rounded-md border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#71717A] hover:bg-zinc-100 dark:border-[#22262E] dark:text-[#A1A1AA] dark:hover:bg-zinc-900"
+            className="ui-transition rounded-full border border-[#E5E7EB] px-4 py-1.5 text-xs font-medium text-[#71717A] hover:bg-zinc-100 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="ui-transition rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+            className="ui-transition rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
           >
             {submitting ? 'Saving...' : 'Save Entry'}
           </button>

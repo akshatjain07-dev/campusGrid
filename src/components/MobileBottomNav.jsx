@@ -76,7 +76,7 @@ export function MobileBottomNav({
     <>
       <nav
         aria-label="Mobile bottom navigation"
-        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden dark:border-[#22262E] dark:bg-[#0B0B0E]/95"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden dark:border-white/[0.06] dark:bg-[#09090B]/95"
       >
         <div className="flex items-stretch justify-around px-1">
           {primaryItems.map((item) => {
@@ -90,16 +90,16 @@ export function MobileBottomNav({
                 key={item.id}
                 type="button"
                 onClick={item.action}
-                className={`ui-transition relative flex min-h-[48px] min-w-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-[10px] font-medium ${
+                className={`ui-transition relative flex min-h-[48px] min-w-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-medium ${
                   active
-                    ? 'text-emerald-600 dark:text-[#10B981]'
-                    : 'text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+                    ? 'text-zinc-950 dark:text-zinc-100'
+                    : 'text-[#71717A] hover:text-[#18181B] dark:text-[#71717A] dark:hover:text-[#F4F4F5]'
                 }`}
               >
                 <span className="relative">
                   <Icon className="h-4 w-4" strokeWidth={1.5} />
                   {item.badge ? (
-                    <span className="tabular-nums absolute -right-2.5 -top-1 rounded-full bg-red-500 px-1 font-mono text-[9px] font-semibold leading-tight text-white">
+                    <span className="tabular-nums absolute -right-2.5 -top-1 rounded-full bg-rose-500 px-1 text-[9px] font-semibold leading-tight text-white">
                       {item.badge}
                     </span>
                   ) : null}
@@ -122,26 +122,26 @@ export function MobileBottomNav({
             if (e.target === e.currentTarget) setMoreOpen(false);
           }}
         >
-          <div className="sheet-slide-up max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border-t border-[#E5E7EB] bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] dark:border-[#22262E] dark:border-t-white/[0.08] dark:bg-[#101013]">
+          <div className="sheet-slide-up max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border-t border-[#E5E7EB] bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] dark:border-white/[0.06] dark:bg-[#121215]">
             <div className="flex justify-center pt-2.5">
               <span className="h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700" />
             </div>
 
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3 dark:border-[#22262E]">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3 dark:border-white/[0.06]">
+              <span className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
                 More Sections
               </span>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
                 aria-label="Close sheet"
-                className="rounded p-1 text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                className="rounded-lg p-1 text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="divide-y divide-[#E5E7EB] px-2 py-1 dark:divide-[#22262E]">
+            <div className="divide-y divide-[#E5E7EB] px-2 py-1 dark:divide-white/[0.06]">
               {moreLinks.map((link) => {
                 const Icon = link.icon;
                 const active = activeTab === link.id;
@@ -153,15 +153,15 @@ export function MobileBottomNav({
                       onSelectTab(link.id);
                       setMoreOpen(false);
                     }}
-                    className={`ui-transition flex min-h-[52px] w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left ${
+                    className={`ui-transition flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left ${
                       active
-                        ? 'bg-[#10B981]/10 text-emerald-700 dark:text-[#10B981]'
-                        : 'text-[#18181B] hover:bg-zinc-50 dark:text-[#F4F4F5] dark:hover:bg-[#16161B]'
+                        ? 'bg-zinc-100 text-zinc-950 dark:bg-white/[0.08] dark:text-[#F4F4F5]'
+                        : 'text-[#18181B] hover:bg-zinc-50 dark:text-[#F4F4F5] dark:hover:bg-[#18181B]'
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="obsidian-elevated flex h-8 w-8 shrink-0 items-center justify-center">
-                        <Icon className="h-4 w-4 text-[#10B981]" strokeWidth={1.5} />
+                        <Icon className="h-4 w-4 text-[#A1A1AA]" strokeWidth={1.5} />
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-xs font-semibold">{link.label}</p>
@@ -172,7 +172,7 @@ export function MobileBottomNav({
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {link.badge ? (
-                        <span className="tabular-nums rounded bg-red-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-red-500">
+                        <span className="tabular-nums rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-medium text-rose-400">
                           {link.badge}
                         </span>
                       ) : null}

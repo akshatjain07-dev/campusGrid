@@ -1140,17 +1140,20 @@ export default function App() {
   // Full-page Auth gate only when Supabase IS configured, user is signed out, and Demo Mode wasn't chosen
   if (authReady && isSupabaseConfigured && !user && !demoFallbackActive) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#FAFAFA] p-4 dark:bg-[#070709]">
-        <div className="w-full max-w-sm rounded-lg border border-[#E5E7EB] bg-white p-5 dark:border-[#22262E] dark:border-t-white/[0.08] dark:bg-[#101013]">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#FAFAFA] p-4 dark:bg-[#09090B]">
+        <div className="w-full max-w-sm rounded-2xl border border-[#E5E7EB] bg-white p-6 dark:border-white/[0.06] dark:bg-[#121215]">
           <div className="mb-4 flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded border border-[#E5E7EB] bg-zinc-900 text-xs font-bold text-white dark:border-[#22262E] dark:bg-emerald-600">
-              CG
+            <div className="grid h-7 w-7 shrink-0 grid-cols-2 gap-0.5 rounded-lg border border-black/10 bg-zinc-900 p-1.5 dark:border-white/10 dark:bg-[#18181B]">
+              <span className="rounded-[1px] bg-zinc-100" />
+              <span className="rounded-[1px] bg-zinc-100/40" />
+              <span className="rounded-[1px] bg-zinc-100/40" />
+              <span className="rounded-[1px] border border-zinc-300/70" />
             </div>
             <div>
               <h1 className="text-sm font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
                 CampusGrid
               </h1>
-              <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+              <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 Academic &amp; Personal Analysis Platform
               </p>
             </div>
@@ -1171,10 +1174,33 @@ export default function App() {
   }
 
   const currentNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
+  const nowDateObj = new Date(nowMs);
+  const hourNow = nowDateObj.getHours();
+  const greetingPrefix =
+    hourNow < 12 ? 'Good morning' : hourNow < 17 ? 'Good afternoon' : 'Good evening';
+  const weekdayLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(nowDateObj);
+  const firstNameRaw =
+    user?.user_metadata?.full_name?.trim().split(/\s+/)[0] ||
+    (() => {
+      const prefix = String(user?.email || '').split('@')[0];
+      if (!prefix || prefix.toLowerCase() === 'student') return 'Student';
+      const part = prefix.split(/[._-]+/)[0];
+      return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+    })();
+  const headerTitle =
+    activeTab === 'overview' ? `${greetingPrefix}, ${firstNameRaw}` : currentNav.label;
+  const headerSubtitle =
+    activeTab === 'overview'
+      ? `${weekdayLabel} · ${
+          lowAttendanceCount === 0
+            ? 'All courses above 75%'
+            : `${lowAttendanceCount} ${lowAttendanceCount === 1 ? 'course' : 'courses'} below 75%`
+        }`
+      : '';
 
   return (
     <TimerProvider subjects={subjects} onCreateStudyLog={handleCreateStudyLog}>
-      <div className="flex min-h-[100dvh] w-full overflow-x-hidden bg-[#FAFAFA] text-[#18181B] lg:overflow-x-clip dark:bg-[#070709] dark:text-[#F4F4F5]">
+      <div className="flex min-h-[100dvh] w-full overflow-x-hidden bg-[#FAFAFA] text-[#18181B] lg:overflow-x-clip dark:bg-[#09090B] dark:text-[#F4F4F5]">
         <Sidebar
           activeTab={activeTab}
           onSelectTab={(tab) => handleNavigate(tab)}
@@ -1195,10 +1221,8 @@ export default function App() {
           onTouchEnd={handleTouchEnd}
         >
           <Header
-            pageTitle={currentNav.label}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchInputRef={searchInputRef}
+            pageTitle={headerTitle}
+            pageSubtitle={headerSubtitle}
             onOpenMobileMenu={() => setMobileMenuOpen(true)}
             onOpenCommandPalette={() => setCommandPaletteOpen(true)}
             notifications={notifications}
@@ -1219,9 +1243,9 @@ export default function App() {
           {/* Mobile Pull-to-Refresh Pill */}
           {pullDistance > 16 || pullRefreshing ? (
             <div className="flex justify-center pt-2 md:hidden">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/40 bg-[#101013] px-3 py-1 font-mono text-[11px] text-[#10B981]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#18181B] px-3 py-1 text-xs text-[#F4F4F5]">
                 <span
-                  className={`h-3 w-3 rounded-full border-2 border-[#10B981] border-t-transparent ${
+                  className={`h-2.5 w-2.5 rounded-full border-2 border-zinc-200 border-t-transparent ${
                     pullRefreshing || pullDistance > 64 ? 'animate-spin' : ''
                   }`}
                 />
@@ -1236,9 +1260,9 @@ export default function App() {
             </div>
           ) : null}
 
-          <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:p-5 lg:pb-5">
+          <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 px-4 py-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:px-6 lg:py-6 lg:pb-6">
             {isDemoMode ? (
-              <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs text-[#71717A] dark:border-[#22262E] dark:border-t-white/[0.08] dark:bg-[#101013] dark:text-[#A1A1AA]">
+              <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs text-[#71717A] dark:border-white/[0.06] dark:bg-[#121215] dark:text-[#A1A1AA]">
                 <span>
                   <strong className="font-medium text-[#18181B] dark:text-[#F4F4F5]">Demo Mode:</strong>{' '}
                   Changes are saved locally in this browser until you sign in with Supabase.
@@ -1246,7 +1270,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                  className="font-medium text-[#18181B] hover:underline dark:text-zinc-200"
                 >
                   {isSupabaseConfigured ? 'Sign In to Sync' : 'Cloud Setup Info'}
                 </button>

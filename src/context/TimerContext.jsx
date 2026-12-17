@@ -627,3 +627,7 @@ export function useTimer() {
   if (!ctx) throw new Error('useTimer must be used within TimerProvider');
   return ctx;
 }
+
+export function useOptionalTimer() {
+  return useContext(TimerContext);
+}

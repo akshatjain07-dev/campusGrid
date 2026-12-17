@@ -1,20 +1,13 @@
 import React, { useMemo } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
-  Clock,
-  GraduationCap,
-  CheckCircle2,
-  BookOpen,
-  CalendarClock,
   Plus,
   ClipboardPaste,
   Puzzle,
-  Utensils,
+  Play,
 } from 'lucide-react';
 import { calcAttendanceStats, calcOverallSGPA, isAggregateBannerRow } from '../lib/academics';
 import {
-  formatDate,
   formatDurationCompact,
   formatTimeRange,
   getDeadlineStatus,
@@ -23,6 +16,9 @@ import {
   todayIsoDate,
 } from '../lib/temporal';
 import { getNextOrCurrentMeal } from '../lib/mess';
+import { useOptionalTimer } from '../context/TimerContext';
+
+const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export function OverviewPage({
   subjects,
@@ -38,36 +34,30 @@ export function OverviewPage({
   messSeason = 'winter',
   messOverrides = {},
   showMessMenu = true,
-  searchQuery,
+  searchQuery = '',
   onNavigate,
   onOpenAddSubject,
   onOpenErpSync,
-  onMarkScheduleSlot,
   nowMs,
 }) {
+  const timer = useOptionalTimer();
   const q = searchQuery.trim().toLowerCase();
 
-  const subjectById = useMemo(() => {
-    const map = new Map();
-    for (const s of subjects) map.set(s.id, s);
-    return map;
-  }, [subjects]);
-
-  const filteredSubjects = useMemo(() => {
-    if (!q) return subjects;
-    return subjects.filter(
-      (s) => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
-    );
-  }, [subjects, q]);
-
-  const globalTarget = userSettings?.default_target_percentage || 75;
-
-  // KPI 1: Overall Attendance % (strictly individual courses only)
   const validSubjects = useMemo(
     () => subjects.filter((s) => !isAggregateBannerRow(s)),
     [subjects]
   );
 
+  const filteredSubjects = useMemo(() => {
+    if (!q) return validSubjects;
+    return validSubjects.filter(
+      (s) => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
+    );
+  }, [validSubjects, q]);
+
+  const globalTarget = userSettings?.default_target_percentage || 75;
+
+  // Overall Attendance % (strictly individual courses only)
   const overallAttendance = useMemo(() => {
     const totals = validSubjects.reduce(
       (acc, s) => {
@@ -81,34 +71,61 @@ export function OverviewPage({
     return { ...totals, pct };
   }, [validSubjects]);
 
-  // KPI 2: Predicted 10-Point SGPA
+  // Predicted 10-Point SGPA
   const sgpaInfo = useMemo(
-    () => calcOverallSGPA(subjects, marks, examWeights),
-    [subjects, marks, examWeights]
+    () => calcOverallSGPA(validSubjects, marks, examWeights),
+    [validSubjects, marks, examWeights]
   );
 
-  // KPI 3: Weekly Study Hours (last 7 days)
-  const weeklyMinutes = useMemo(() => {
-    const cutoff = new Date(nowMs - 6 * 86_400_000);
-    const y = cutoff.getFullYear();
-    const m = String(cutoff.getMonth() + 1).padStart(2, '0');
-    const d = String(cutoff.getDate()).padStart(2, '0');
-    const cutoffStr = `${y}-${m}-${d}`;
-    return studyLogs
+  // Weekly Study Hours (last 7 days) + Mon..Sun 7-day strip
+  const { weeklyMinutes, weekStrip } = useMemo(() => {
+    const map = new Map();
+    for (const log of studyLogs) {
+      map.set(log.date, (map.get(log.date) || 0) + (Number(log.duration_minutes) || 0));
+    }
+
+    const today = new Date(nowMs);
+    today.setHours(0, 0, 0, 0);
+
+    // 7-day Mon..Sun current calendar week
+    const jsDay = today.getDay(); // 0=Sun .. 6=Sat
+    const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+    const monday = new Date(today.getTime() + mondayOffset * 86_400_000);
+
+    const strip = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday.getTime() + i * 86_400_000);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const key = `${y}-${m}-${day}`;
+      strip.push({
+        letter: WEEKDAY_LETTERS[i],
+        date: key,
+        mins: map.get(key) || 0,
+        isToday: key === todayIsoDate(),
+      });
+    }
+
+    const cutoff = new Date(today.getTime() - 6 * 86_400_000);
+    const cy = cutoff.getFullYear();
+    const cm = String(cutoff.getMonth() + 1).padStart(2, '0');
+    const cd = String(cutoff.getDate()).padStart(2, '0');
+    const cutoffStr = `${cy}-${cm}-${cd}`;
+    const last7Total = studyLogs
       .filter((l) => l.date >= cutoffStr)
       .reduce((sum, l) => sum + (Number(l.duration_minutes) || 0), 0);
+
+    return { weeklyMinutes: last7Total, weekStrip: strip };
   }, [studyLogs, nowMs]);
 
-  // KPI 4: Next Urgent Deadline
-  const pendingDeadlines = useMemo(() => {
+  const urgentDeadlines = useMemo(() => {
     return deadlines
       .filter((d) => d.status !== 'Completed')
       .map((d) => ({ ...d, meta: getDeadlineStatus(d.due_date, d.status, nowMs) }))
+      .filter((d) => d.meta.isUrgent)
       .sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
   }, [deadlines, nowMs]);
-
-  const nextDeadline = pendingDeadlines[0] || null;
-  const urgent48hDeadlines = pendingDeadlines.filter((d) => d.meta.isUrgent);
 
   const lowAttendanceSubjects = useMemo(() => {
     return validSubjects
@@ -122,45 +139,35 @@ export function OverviewPage({
       }))
       .filter(
         (s) => s.total_classes > 0 && s.stats.percentage < (s.target_percentage || globalTarget)
-      );
+      )
+      .sort((a, b) => a.stats.percentage - b.stats.percentage);
   }, [validSubjects, globalTarget]);
 
-  // Next Class (Happening Now or Up Next today)
-  const todayKey = todayIsoDate();
+  // Next Class (kept for quick awareness if schedule exists)
+  const subjectById = useMemo(() => {
+    const map = new Map();
+    for (const s of validSubjects) map.set(s.id, s);
+    return map;
+  }, [validSubjects]);
+
   const todayDayOfWeek = new Date(nowMs).getDay();
   const currentMinutes = nowTimeMinutes(nowMs);
-  const todayStatusMap = userSettings?.auto_mark_log?.[todayKey] || {};
-
   const nextClassSlot = useMemo(() => {
     const items = schedule
       .filter((slot) => Number(slot.day_of_week) === todayDayOfWeek)
       .sort((a, b) => parseTimeToMinutes(a.start_time) - parseTimeToMinutes(b.start_time));
-
-    const current = items.find((s) => {
-      const startM = parseTimeToMinutes(s.start_time);
-      const endM = parseTimeToMinutes(s.end_time);
-      return currentMinutes >= startM && currentMinutes < endM;
-    });
+    const current = items.find(
+      (s) => currentMinutes >= parseTimeToMinutes(s.start_time) && currentMinutes < parseTimeToMinutes(s.end_time)
+    );
     if (current) {
-      return {
-        ...current,
-        liveLabel: 'Happening Now',
-        subject: subjectById.get(current.subject_id) || null,
-        markedStatus: todayStatusMap[current.id] || null,
-      };
+      return { ...current, liveLabel: 'Now', subject: subjectById.get(current.subject_id) || null };
     }
-
     const upcoming = items.find((s) => parseTimeToMinutes(s.start_time) > currentMinutes);
     if (upcoming) {
-      return {
-        ...upcoming,
-        liveLabel: 'Up Next',
-        subject: subjectById.get(upcoming.subject_id) || null,
-        markedStatus: todayStatusMap[upcoming.id] || null,
-      };
+      return { ...upcoming, liveLabel: 'Next', subject: subjectById.get(upcoming.subject_id) || null };
     }
     return null;
-  }, [schedule, todayDayOfWeek, currentMinutes, subjectById, todayStatusMap]);
+  }, [schedule, todayDayOfWeek, currentMinutes, subjectById]);
 
   // Next Meal
   const nextMeal = useMemo(
@@ -171,71 +178,33 @@ export function OverviewPage({
     [showMessMenu, messData, messCampus, messSeason, messOverrides, nowMs]
   );
 
-  // GitHub-style Daily Study Heatmap (last 14 weeks = 98 days)
-  const heatmapWeeks = useMemo(() => {
-    const map = new Map();
-    for (const log of studyLogs) {
-      map.set(log.date, (map.get(log.date) || 0) + (Number(log.duration_minutes) || 0));
-    }
-
-    const totalDays = 98;
-    const today = new Date(nowMs);
-    today.setHours(0, 0, 0, 0);
-    const cells = [];
-
-    for (let i = totalDays - 1; i >= 0; i--) {
-      const d = new Date(today.getTime() - i * 86_400_000);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      const key = `${y}-${m}-${day}`;
-      const mins = map.get(key) || 0;
-      cells.push({ date: key, mins });
-    }
-
-    const weeks = [];
-    for (let w = 0; w < cells.length; w += 7) {
-      weeks.push(cells.slice(w, w + 7));
-    }
-    return weeks;
-  }, [studyLogs, nowMs]);
-
-  const heatmapTotalMinutes = useMemo(
-    () =>
-      heatmapWeeks.reduce(
-        (sum, wk) => sum + wk.reduce((wSum, cell) => wSum + cell.mins, 0),
-        0
-      ),
-    [heatmapWeeks]
-  );
-
   // Clean Empty-State Onboarding for newly registered Supabase users with 0 courses
-  if (!isDemoMode && subjects.length === 0) {
+  if (!isDemoMode && validSubjects.length === 0) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div>
-          <h1 className="text-balance text-base font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
+          <h1 className="text-base font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             Welcome to CampusGrid
           </h1>
-          <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+          <p className="mt-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
             Your workspace is empty. Import your semester courses or connect TCS iON to begin.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <button
             type="button"
             onClick={onOpenAddSubject}
-            className="obsidian-card ui-transition flex flex-col items-start gap-2 p-4 text-left hover:border-emerald-500/60"
+            className="obsidian-card ui-transition flex flex-col items-start gap-3 p-6 text-left hover:border-zinc-300 dark:hover:border-white/15"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]">
-              <Plus className="h-4 w-4" strokeWidth={1.5} />
+            <div className="obsidian-elevated flex h-9 w-9 items-center justify-center">
+              <Plus className="h-4 w-4 text-[#18181B] dark:text-[#F4F4F5]" strokeWidth={1.5} />
             </div>
             <div>
-              <h2 className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
                 Add Course Manually
               </h2>
-              <p className="mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+              <p className="mt-1 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 Create courses with credits, attendance counts, and custom cutoff targets.
               </p>
             </div>
@@ -244,16 +213,16 @@ export function OverviewPage({
           <button
             type="button"
             onClick={onOpenErpSync}
-            className="obsidian-card ui-transition flex flex-col items-start gap-2 p-4 text-left hover:border-emerald-500/60"
+            className="obsidian-card ui-transition flex flex-col items-start gap-3 p-6 text-left hover:border-zinc-300 dark:hover:border-white/15"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]">
-              <ClipboardPaste className="h-4 w-4" strokeWidth={1.5} />
+            <div className="obsidian-elevated flex h-9 w-9 items-center justify-center">
+              <ClipboardPaste className="h-4 w-4 text-[#18181B] dark:text-[#F4F4F5]" strokeWidth={1.5} />
             </div>
             <div>
-              <h2 className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
                 Sync TCS iON (Smart Paste)
               </h2>
-              <p className="mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+              <p className="mt-1 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 Paste TCS iON Semester View or use the 1-Click Bookmarklet to import all courses.
               </p>
             </div>
@@ -262,16 +231,16 @@ export function OverviewPage({
           <button
             type="button"
             onClick={() => onNavigate('settings')}
-            className="obsidian-card ui-transition flex flex-col items-start gap-2 p-4 text-left hover:border-emerald-500/60"
+            className="obsidian-card ui-transition flex flex-col items-start gap-3 p-6 text-left hover:border-zinc-300 dark:hover:border-white/15"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]">
-              <Puzzle className="h-4 w-4" strokeWidth={1.5} />
+            <div className="obsidian-elevated flex h-9 w-9 items-center justify-center">
+              <Puzzle className="h-4 w-4 text-[#18181B] dark:text-[#F4F4F5]" strokeWidth={1.5} />
             </div>
             <div>
-              <h2 className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
                 Connect mION Extension
               </h2>
-              <p className="mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+              <p className="mt-1 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 Copy your personal Sync Token in Settings to auto-sync attendance from TCS iON mION.
               </p>
             </div>
@@ -281,135 +250,127 @@ export function OverviewPage({
     );
   }
 
-  return (
-    <div className="space-y-4">
-      {/* Top Priority Strip: 3 Equal Cards */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        {/* Card 1: Next Class */}
-        <section className="obsidian-card flex flex-col justify-between p-4">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <CalendarClock className="h-3.5 w-3.5 text-[#10B981]" strokeWidth={1.5} />
-                <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-                  Next Class
-                </h2>
-              </div>
-              {nextClassSlot ? (
-                <span
-                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
-                    nextClassSlot.liveLabel === 'Happening Now'
-                      ? 'bg-[#10B981]/15 text-emerald-700 dark:text-[#10B981]'
-                      : 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                  }`}
-                >
-                  {nextClassSlot.liveLabel}
-                </span>
-              ) : null}
-            </div>
+  // Circular SVG Ring Geometry for Overall Attendance
+  const ringRadius = 28;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringClampedPct = Math.min(100, Math.max(0, overallAttendance.pct));
+  const ringOffset = ringCircumference * (1 - ringClampedPct / 100);
+  const maxStripMins = Math.max(30, ...weekStrip.map((d) => d.mins));
 
-            {nextClassSlot ? (
-              <div className="mt-3 space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="obsidian-elevated px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                    {nextClassSlot.subject?.code || 'CLASS'}
-                  </span>
-                  <span className="truncate text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                    {nextClassSlot.subject?.name || 'Scheduled Session'}
-                  </span>
-                </div>
-                <p className="tabular-nums font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-                  {formatTimeRange(nextClassSlot.start_time, nextClassSlot.end_time)}
-                  {nextClassSlot.room ? ` · Room ${nextClassSlot.room}` : ''}
-                </p>
-              </div>
+  return (
+    <div className="space-y-5">
+      {/* Top Row: 3 Balanced Rounded-2xl Cards */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* Card 1: Overall Attendance (Circular SVG Ring) */}
+        <section className="obsidian-card flex flex-col justify-between p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
+              Overall Attendance
+            </h2>
+            {lowAttendanceSubjects.length > 0 ? (
+              <span className="tabular-nums rounded-full bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-medium text-rose-500 dark:text-rose-400">
+                {lowAttendanceSubjects.length} below {globalTarget}%
+              </span>
             ) : (
-              <p className="mt-3 text-xs text-[#71717A] dark:text-[#A1A1AA]">
-                No upcoming scheduled classes remaining today.
-              </p>
+              <span className="rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-medium text-[#71717A] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                All above {globalTarget}%
+              </span>
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-[#E5E7EB] pt-2.5 dark:border-[#22262E]">
-            {nextClassSlot ? (
-              <div className="flex items-center gap-1">
-                {['present', 'absent', 'cancelled'].map((act) => {
-                  const active = nextClassSlot.markedStatus === act;
-                  return (
-                    <button
-                      key={act}
-                      type="button"
-                      onClick={() => onMarkScheduleSlot?.(nextClassSlot, act)}
-                      className={`ui-transition rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium capitalize ${
-                        active
-                          ? act === 'present'
-                            ? 'border-[#10B981] bg-[#10B981] text-[#070709]'
-                            : act === 'absent'
-                              ? 'border-red-500 bg-red-500 text-white'
-                              : 'border-zinc-500 bg-zinc-600 text-white'
-                          : 'border-[#E5E7EB] text-[#71717A] hover:text-[#18181B] dark:border-[#22262E] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
-                      }`}
-                    >
-                      {act === 'present' ? 'P' : act === 'absent' ? 'A' : 'C'}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <span className="font-mono text-[10px] text-[#71717A]">Schedule</span>
-            )}
+          <div className="mt-4 flex items-center gap-4">
+            <div className="relative h-16 w-16 shrink-0">
+              <svg className="h-full w-full -rotate-90" viewBox="0 0 68 68" aria-hidden="true">
+                <circle
+                  cx="34"
+                  cy="34"
+                  r={ringRadius}
+                  fill="none"
+                  className="stroke-zinc-200 dark:stroke-white/10"
+                  strokeWidth="5"
+                />
+                <circle
+                  cx="34"
+                  cy="34"
+                  r={ringRadius}
+                  fill="none"
+                  className="stroke-zinc-900 transition-[stroke-dashoffset] duration-300 dark:stroke-zinc-200"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                />
+              </svg>
+            </div>
+
+            <div className="min-w-0">
+              <p className="tabular-nums text-3xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
+                {overallAttendance.pct.toFixed(1)}%
+              </p>
+              <p className="tabular-nums mt-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                {overallAttendance.attended} / {overallAttendance.total} classes
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs dark:border-white/[0.06]">
+            <span className="truncate text-[#71717A] dark:text-[#A1A1AA]">
+              {nextClassSlot
+                ? `${nextClassSlot.liveLabel}: ${nextClassSlot.subject?.code || 'Class'} · ${formatTimeRange(nextClassSlot.start_time, nextClassSlot.end_time)}`
+                : 'No remaining scheduled class today'}
+            </span>
             <button
               type="button"
               onClick={() => onNavigate('attendance')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline dark:text-[#10B981]"
+              className="inline-flex shrink-0 items-center gap-1 font-medium text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
             >
-              <span>Attendance</span>
+              <span>Details</span>
               <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
             </button>
           </div>
         </section>
 
-        {/* Card 2: Next Meal */}
-        <section className="obsidian-card flex flex-col justify-between p-4">
+        {/* Card 2: Next Meal · PIET */}
+        <section className="obsidian-card flex flex-col justify-between p-5 sm:p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Utensils className="h-3.5 w-3.5 text-[#10B981]" strokeWidth={1.5} />
-                <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-                  Next Meal · {messCampus}
-                </h2>
-              </div>
+              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                Next Meal · {messCampus}
+              </h2>
               {nextMeal ? (
-                <span className="rounded bg-[#10B981]/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:text-[#10B981]">
-                  {nextMeal.state}
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-medium text-[#18181B] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5]">
+                  {nextMeal.state === 'Serving Now' ? (
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  ) : null}
+                  <span>{nextMeal.state}</span>
                 </span>
               ) : null}
             </div>
 
             {!showMessMenu ? (
-              <p className="mt-3 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+              <p className="mt-4 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 Mess Menu module is hidden in Settings.
               </p>
             ) : nextMeal ? (
-              <div className="mt-3 space-y-2">
+              <div className="mt-4 space-y-2.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                  <span className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                     {nextMeal.meal} ({nextMeal.dayKey})
                   </span>
-                  <span className="tabular-nums font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                  <span className="tabular-nums text-xs text-[#71717A] dark:text-[#A1A1AA]">
                     {nextMeal.timing?.label} IST
                   </span>
                 </div>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1.5">
                   {nextMeal.dishes.length === 0 ? (
-                    <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                    <span className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                       No live dishes published yet.
                     </span>
                   ) : (
                     nextMeal.dishes.slice(0, 5).map((dish, i) => (
                       <span
                         key={i}
-                        className="obsidian-elevated px-1.5 py-0.5 text-[11px] text-[#18181B] dark:text-[#F4F4F5]"
+                        className="rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-medium text-[#18181B] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5]"
                       >
                         {dish}
                       </span>
@@ -418,21 +379,26 @@ export function OverviewPage({
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+              <p className="mt-4 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 Fetching live Poornima mess schedule...
               </p>
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-[#E5E7EB] pt-2.5 dark:border-[#22262E]">
-            <span className="font-mono text-[10px] text-[#71717A] dark:text-[#A1A1AA]">
-              {messData?.source === 'live' ? 'Live Firestore' : 'Poornima Mess'}
+          <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs dark:border-white/[0.06]">
+            <span className="inline-flex items-center gap-1.5 text-[#71717A] dark:text-[#A1A1AA]">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  messData?.source === 'live' ? 'bg-emerald-400' : 'bg-zinc-500'
+                }`}
+              />
+              <span>Synced · {messCampus}</span>
             </span>
             {showMessMenu ? (
               <button
                 type="button"
                 onClick={() => onNavigate('mess')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline dark:text-[#10B981]"
+                className="inline-flex items-center gap-1 font-medium text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
               >
                 <span>Mess Menu</span>
                 <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
@@ -442,189 +408,92 @@ export function OverviewPage({
         </section>
 
         {/* Card 3: Action Required */}
-        <section className="obsidian-card flex flex-col justify-between p-4">
+        <section className="obsidian-card flex flex-col justify-between p-5 sm:p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                {lowAttendanceSubjects.length > 0 || urgent48hDeadlines.length > 0 ? (
-                  <AlertTriangle className="h-3.5 w-3.5 text-red-400" strokeWidth={1.5} />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" strokeWidth={1.5} />
-                )}
-                <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-                  Action Required
-                </h2>
-              </div>
+              <h2 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                Action Required
+              </h2>
+              {lowAttendanceSubjects.length === 0 && urgentDeadlines.length === 0 ? (
+                <span className="rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-medium text-[#71717A] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                  Clear
+                </span>
+              ) : null}
             </div>
 
-            {lowAttendanceSubjects.length === 0 && urgent48hDeadlines.length === 0 ? (
-              <p className="mt-3 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+            {lowAttendanceSubjects.length === 0 && urgentDeadlines.length === 0 ? (
+              <p className="mt-4 text-xs text-[#71717A] dark:text-[#A1A1AA]">
                 All courses meet target thresholds and no deadlines are due within 48h.
               </p>
             ) : (
-              <ul className="mt-3 space-y-1.5 text-xs">
-                {lowAttendanceSubjects.slice(0, 2).map((s) => (
+              <ul className="mt-4 space-y-2.5 text-xs">
+                {lowAttendanceSubjects.slice(0, 3).map((s) => (
                   <li key={s.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[#18181B] dark:text-[#F4F4F5]">
-                      <span className="font-mono font-semibold">{s.code}</span>{' '}
-                      <span className="text-red-500 dark:text-red-400">
-                        ({s.stats.percentage.toFixed(1)}%)
+                    <span className="min-w-0 truncate text-[#18181B] dark:text-[#F4F4F5]">
+                      <span className="font-medium">{s.code}</span>
+                      <span className="ml-1.5 text-[#71717A] dark:text-[#A1A1AA]">
+                        · <span className="tabular-nums text-rose-500 dark:text-rose-400">{s.stats.percentage.toFixed(1)}%</span>
                       </span>
                     </span>
-                    <span className="shrink-0 rounded bg-red-500/10 px-1.5 py-0.5 font-mono text-[10px] text-red-600 dark:text-red-400">
+                    <span className="tabular-nums shrink-0 rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 py-0.5 text-[11px] font-medium text-[#18181B] dark:border-white/[0.06] dark:bg-[#18181B] dark:text-zinc-200">
                       Attend {s.stats.mustAttend}
                     </span>
                   </li>
                 ))}
-                {urgent48hDeadlines.slice(0, 2).map((d) => {
-                  const isRed = d.meta.urgency === 'overdue' || d.meta.urgency === 'critical';
-                  return (
-                    <li key={d.id} className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[#18181B] dark:text-[#F4F4F5]">
-                        {d.title}
-                      </span>
-                      <span
-                        className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
-                          isRed
-                            ? 'bg-red-500/10 text-red-600 dark:text-red-400'
-                            : 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                        }`}
-                      >
-                        {d.meta.label}
-                      </span>
-                    </li>
-                  );
-                })}
+                {urgentDeadlines.slice(0, 2).map((d) => (
+                  <li key={d.id} className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-[#18181B] dark:text-[#F4F4F5]">
+                      {d.title}
+                    </span>
+                    <span className="tabular-nums shrink-0 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-medium text-rose-500 dark:text-rose-400">
+                      {d.meta.label}
+                    </span>
+                  </li>
+                ))}
               </ul>
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-end gap-3 border-t border-[#E5E7EB] pt-2.5 dark:border-[#22262E]">
+          <div className="mt-4 flex items-center justify-end gap-4 border-t border-[#E5E7EB] pt-3 text-xs dark:border-white/[0.06]">
             {lowAttendanceSubjects.length > 0 ? (
               <button
                 type="button"
                 onClick={() => onNavigate('attendance')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline dark:text-[#10B981]"
+                className="inline-flex items-center gap-1 font-medium text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
               >
                 <span>Fix Attendance</span>
                 <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
               </button>
             ) : null}
-            {urgent48hDeadlines.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => onNavigate('deadlines')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline dark:text-[#10B981]"
-              >
-                <span>View Tasks</span>
-                <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => onNavigate('deadlines')}
+              className="inline-flex items-center gap-1 font-medium text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            >
+              <span>Deadlines</span>
+              <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
+            </button>
           </div>
         </section>
       </div>
 
-      {/* 4 KPI Cards (2-col compact grid on mobile) */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="obsidian-card p-3.5 sm:p-4">
-          <div className="flex items-center justify-between text-xs text-[#71717A] dark:text-[#A1A1AA]">
-            <span className="truncate">Overall Attendance</span>
-            <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-          </div>
-          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1.5">
-            <p className="tabular-nums font-mono text-xl font-semibold tracking-tight text-[#18181B] sm:text-2xl dark:text-[#F4F4F5]">
-              {overallAttendance.pct.toFixed(1)}%
-            </p>
-            {lowAttendanceSubjects.length > 0 ? (
-              <span className="tabular-nums rounded bg-red-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-red-600 dark:text-red-400">
-                {lowAttendanceSubjects.length} &lt; {globalTarget}%
-              </span>
-            ) : null}
-          </div>
-          <p className="tabular-nums mt-1 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-            {overallAttendance.attended}/{overallAttendance.total} classes
-          </p>
-        </div>
-
-        <div className="obsidian-card p-3.5 sm:p-4">
-          <div className="flex items-center justify-between text-xs text-[#71717A] dark:text-[#A1A1AA]">
-            <span className="truncate">Predicted SGPA</span>
-            <GraduationCap className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-          </div>
-          <p className="tabular-nums mt-2 font-mono text-xl font-semibold tracking-tight text-[#18181B] sm:text-2xl dark:text-[#F4F4F5]">
-            {sgpaInfo.sgpa.toFixed(2)}
-            <span className="ml-1 text-xs font-normal text-[#71717A] dark:text-[#A1A1AA]">
-              / 10
-            </span>
-          </p>
-          <p className="tabular-nums mt-1 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-            {sgpaInfo.gradedCredits}/{sgpaInfo.totalCredits} cr
-          </p>
-        </div>
-
-        <div className="obsidian-card p-3.5 sm:p-4">
-          <div className="flex items-center justify-between text-xs text-[#71717A] dark:text-[#A1A1AA]">
-            <span className="truncate">Weekly Study</span>
-            <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-          </div>
-          <p className="tabular-nums mt-2 font-mono text-xl font-semibold tracking-tight text-[#18181B] sm:text-2xl dark:text-[#F4F4F5]">
-            {formatDurationCompact(weeklyMinutes)}
-          </p>
-          <p className="tabular-nums mt-1 font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-            Last 7 days
-          </p>
-        </div>
-
-        <div className="obsidian-card p-3.5 sm:p-4">
-          <div className="flex items-center justify-between text-xs text-[#71717A] dark:text-[#A1A1AA]">
-            <span className="truncate">Next Deadline</span>
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-          </div>
-          {nextDeadline ? (
-            <>
-              <p
-                className={`tabular-nums mt-2 font-mono text-lg font-semibold tracking-tight sm:text-2xl ${
-                  nextDeadline.meta.urgency === 'overdue' ||
-                  nextDeadline.meta.urgency === 'critical'
-                    ? 'text-red-500 dark:text-red-400'
-                    : nextDeadline.meta.urgency === 'warning'
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-[#18181B] dark:text-[#F4F4F5]'
-                }`}
-              >
-                {nextDeadline.meta.label}
-              </p>
-              <p className="mt-1 truncate text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-                {nextDeadline.title}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="mt-2 font-mono text-xl font-semibold text-[#18181B] sm:text-2xl dark:text-[#F4F4F5]">
-                Clear
-              </p>
-              <p className="mt-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-                No pending tasks
-              </p>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Bottom 2-Column Row: Horizontal Course Attendance Bars (75% line) + Daily Study Heatmap */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        {/* Horizontal Attendance Progress Bars with vertical dashed 75% threshold */}
-        <section className="obsidian-card p-4 lg:col-span-7">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-                Course Attendance vs 75% Threshold
+      {/* Bottom Row: 2-Column Asymmetric (~65% Left / ~35% Right) */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Left: Course Attendance */}
+        <section className="obsidian-card p-5 sm:p-6 lg:col-span-8">
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                Course Attendance
               </h3>
+              <p className="mt-0.5 text-xs text-[#71717A]">
+                Tracking against {globalTarget}% mandatory criteria
+              </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('attendance')}
-              className="text-xs font-medium text-emerald-600 hover:underline dark:text-[#10B981]"
+              className="text-xs font-medium text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
             >
               Manage
             </button>
@@ -635,7 +504,7 @@ export function OverviewPage({
               No matching courses.
             </p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {filteredSubjects.map((sub) => {
                 const targetPct = Number(sub.target_percentage) || globalTarget;
                 const stats = calcAttendanceStats(
@@ -644,35 +513,33 @@ export function OverviewPage({
                   targetPct
                 );
                 const barWidth = Math.min(100, Math.max(0, stats.percentage));
-                const barColor =
-                  stats.status === 'red'
-                    ? 'bg-red-500'
-                    : stats.status === 'amber'
-                      ? 'bg-amber-500'
-                      : 'bg-[#10B981]';
+                const isBelow = sub.total_classes > 0 && stats.percentage < targetPct;
+                const isPerfect = sub.total_classes > 0 && stats.percentage >= 100;
+                const barColor = isBelow
+                  ? 'bg-rose-400/80'
+                  : isPerfect
+                    ? 'bg-emerald-500/60 dark:bg-emerald-200/50'
+                    : 'bg-zinc-800/85 dark:bg-zinc-200/85';
 
                 return (
-                  <div key={sub.id} className="space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="font-mono text-[11px] font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                  <div key={sub.id} className="space-y-2">
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="min-w-0 truncate text-[#18181B] dark:text-[#F4F4F5]">
+                        <span className="font-medium text-[#71717A] dark:text-[#A1A1AA]">
                           {sub.code}
                         </span>
-                        <span className="truncate text-[#71717A] dark:text-[#A1A1AA]">
-                          {sub.name}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2 font-mono text-[11px]">
+                        <span className="mx-1.5 text-[#71717A]">·</span>
+                        <span className="font-medium">{sub.name}</span>
+                      </span>
+                      <div className="flex shrink-0 items-center gap-2.5 text-xs">
                         <span className="tabular-nums text-[#71717A] dark:text-[#A1A1AA]">
                           {sub.attended_classes}/{sub.total_classes}
                         </span>
                         <span
-                          className={`tabular-nums font-semibold ${
-                            stats.status === 'red'
-                              ? 'text-red-500 dark:text-red-400'
-                              : stats.status === 'amber'
-                                ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-emerald-600 dark:text-[#10B981]'
+                          className={`tabular-nums w-12 text-right font-semibold ${
+                            isBelow
+                              ? 'text-rose-500 dark:text-rose-400'
+                              : 'text-[#18181B] dark:text-[#F4F4F5]'
                           }`}
                         >
                           {stats.percentage.toFixed(1)}%
@@ -680,89 +547,116 @@ export function OverviewPage({
                       </div>
                     </div>
 
-                    <div className="relative h-2 w-full overflow-hidden rounded-sm bg-zinc-200 dark:bg-[#16161B]">
+                    <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/[0.06]">
                       <div
-                        className={`h-full ${barColor} ui-transition`}
+                        className={`h-full rounded-full ${barColor} ui-transition`}
                         style={{ width: `${barWidth}%` }}
                       />
                       <div
-                        title="75% Target Threshold"
-                        style={{ left: '75%' }}
-                        className="pointer-events-none absolute inset-y-0 w-px border-l border-dashed border-zinc-500 dark:border-zinc-400"
+                        title={`${targetPct}% Threshold`}
+                        style={{ left: `${targetPct}%` }}
+                        className="pointer-events-none absolute inset-y-0 w-px bg-zinc-500/60 dark:bg-white/25"
                       />
                     </div>
                   </div>
                 );
               })}
-              <div className="flex items-center justify-end gap-3 pt-1 font-mono text-[10px] text-[#71717A] dark:text-[#A1A1AA]">
-                <span>Dashed line = 75.0% threshold</span>
-              </div>
             </div>
           )}
         </section>
 
-        {/* Emerald GitHub-style Daily Study Heatmap */}
-        <section className="obsidian-card flex flex-col justify-between p-4 lg:col-span-5">
-          <div>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-                Daily Study Consistency (14W)
+        {/* Right: 2 Stacked Compact Cards */}
+        <div className="space-y-5 lg:col-span-4">
+          {/* Card A: Predicted SGPA */}
+          <section className="obsidian-card flex flex-col justify-between p-5 sm:p-6">
+            <div>
+              <h3 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                Predicted SGPA
               </h3>
-              <span className="tabular-nums font-mono text-[11px] text-[#10B981]">
-                {formatDurationCompact(heatmapTotalMinutes)}
-              </span>
-            </div>
-
-            <div className="overflow-x-auto pb-1">
-              <div
-                className="grid min-w-[340px] gap-1"
-                style={{ gridTemplateColumns: 'repeat(14, minmax(0, 1fr))' }}
-              >
-                {heatmapWeeks.map((week, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-1">
-                    {week.map((cell) => {
-                      const intensity =
-                        cell.mins === 0
-                          ? 'bg-zinc-200/80 border-zinc-300 dark:bg-[#16161B] dark:border-[#22262E]'
-                          : cell.mins < 45
-                            ? 'bg-emerald-200 border-emerald-300 dark:bg-emerald-950 dark:border-emerald-800'
-                            : cell.mins < 90
-                              ? 'bg-emerald-400 border-emerald-500 dark:bg-emerald-700 dark:border-emerald-600'
-                              : 'bg-emerald-600 border-emerald-700 dark:bg-[#10B981] dark:border-emerald-400';
-
-                      return (
-                        <div
-                          key={cell.date}
-                          title={`${formatDate(cell.date)}: ${cell.mins} min`}
-                          aria-label={`${formatDate(cell.date)}: ${cell.mins} minutes studied`}
-                          className={`aspect-square w-full rounded-[2px] border ${intensity}`}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
+              <div className="mt-3 flex items-baseline gap-1.5">
+                <span className="tabular-nums text-3xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
+                  {sgpaInfo.sgpa.toFixed(2)}
+                </span>
+                <span className="text-xs text-[#71717A]">/ 10</span>
               </div>
+              <p className="tabular-nums mt-1 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                {sgpaInfo.gradedCredits === 0
+                  ? 'No semester assessments graded yet'
+                  : `${sgpaInfo.gradedCredits} of ${sgpaInfo.totalCredits} credits graded`}
+              </p>
             </div>
-          </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-[#E5E7EB] pt-2.5 text-[11px] text-[#71717A] dark:border-[#22262E] dark:text-[#A1A1AA]">
-            <div className="flex items-center gap-1">
-              <span>Less</span>
-              <span className="h-2.5 w-2.5 rounded-[2px] border border-zinc-300 bg-zinc-200 dark:border-[#22262E] dark:bg-[#16161B]" />
-              <span className="h-2.5 w-2.5 rounded-[2px] border border-emerald-300 bg-emerald-200 dark:border-emerald-800 dark:bg-emerald-950" />
-              <span className="h-2.5 w-2.5 rounded-[2px] border border-emerald-500 bg-emerald-400 dark:border-emerald-600 dark:bg-emerald-700" />
-              <span className="h-2.5 w-2.5 rounded-[2px] border border-emerald-700 bg-emerald-600 dark:border-emerald-400 dark:bg-[#10B981]" />
-              <span>More</span>
-            </div>
             <button
               type="button"
-              onClick={() => onNavigate('study')}
-              className="font-medium text-emerald-600 hover:underline dark:text-[#10B981]"
+              onClick={() => onNavigate('marks')}
+              className="ui-transition mt-4 w-full rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-2 text-center text-xs font-medium text-[#18181B] hover:border-zinc-300 hover:bg-zinc-100 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:border-white/15 dark:hover:bg-white/[0.08]"
             >
-              Study Tracker
+              {sgpaInfo.gradedCredits === 0 ? 'Set up semester grades' : 'Open Marks & SGPA'}
             </button>
-          </div>
-        </section>
+          </section>
+
+          {/* Card B: Study Focus (Compact 7-Day Activity Strip M-S) */}
+          <section className="obsidian-card flex flex-col justify-between p-5 sm:p-6">
+            <div>
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                  Study Focus
+                </h3>
+                <span className="tabular-nums text-xs font-medium text-[#71717A] dark:text-[#A1A1AA]">
+                  {formatDurationCompact(weeklyMinutes)} this week
+                </span>
+              </div>
+
+              <div className="mt-4 grid grid-cols-7 gap-2">
+                {weekStrip.map((day) => {
+                  const pct = day.mins > 0 ? Math.max(18, Math.round((day.mins / maxStripMins) * 100)) : 0;
+                  return (
+                    <div
+                      key={day.date}
+                      title={`${day.date}: ${day.mins} min`}
+                      className="flex flex-col items-center gap-1.5"
+                    >
+                      <div className="flex h-12 w-full items-end rounded-lg bg-zinc-100 p-1 dark:bg-white/[0.04]">
+                        <div
+                          className={`w-full rounded-md ui-transition ${
+                            day.mins > 0
+                              ? 'bg-zinc-800 dark:bg-zinc-200/85'
+                              : 'bg-transparent'
+                          }`}
+                          style={{ height: `${pct}%` }}
+                        />
+                      </div>
+                      <span
+                        className={`text-[11px] font-medium ${
+                          day.isToday
+                            ? 'text-[#18181B] dark:text-[#F4F4F5]'
+                            : 'text-[#71717A]'
+                        }`}
+                      >
+                        {day.letter}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (timer) {
+                  timer.startNewFocus(25);
+                } else {
+                  onNavigate('study');
+                }
+              }}
+              className="ui-transition mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-2 text-xs font-medium text-[#18181B] hover:border-zinc-300 hover:bg-zinc-100 dark:border-white/[0.06] dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:border-white/15 dark:hover:bg-white/[0.08]"
+            >
+              <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>Start 25m Session</span>
+            </button>
+          </section>
+        </div>
       </div>
     </div>
   );
